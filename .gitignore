@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local data and artefacts
+data/
+runs/
+*.sqlite
+*.sqlite-journal
+*.mp4
+*.onnx
+*.pt
+*.jpg
+*.jpeg
+
+# Keep the synthetic sample PNGs (needed by tests and the smoke run)
+!samples/**/*.png
+
+# Env and secrets
+.env

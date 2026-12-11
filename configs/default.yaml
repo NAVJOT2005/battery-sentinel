@@ -1,0 +1,42 @@
+# Battery Sentinel default configuration.
+# Every value here can be overridden by a YAML file passed with --config.
+# Model names and secrets come from here or the environment, never from code.
+
+source:
+  kind: folder # folder | video | webcam
+  path: samples/session_a
+  session: session_a
+  fps: 0.0 # 0 = as fast as the source can give frames
+  loop: false
+
+detector:
+  model: null # path to a YOLO weight file; null = not trained yet
+  conf_threshold: 0.35
+  classes:
+    - loose_battery
+    - battery_device
+    - lookalike
+
+verify:
+  enabled: false
+  # A track is sent to the verifier when its best score falls inside this band.
+  trigger_low: 0.45
+  trigger_high: 0.75
+  providers: # tried in this order
+    - claude
+    - gemini
+    - ollama
+  timeout_s: 20.0
+  retries: 1 # one repair retry on invalid JSON
+  max_calls_per_minute: 30
+  cache_path: data/vlm_cache
+
+policy:
+  alert_verdicts:
+    - battery_visible
+    - likely_contains
+  false_alarm_budget: 5 # alerts per 1000 non-hazard items (default gauge)
+  review_queue_rate_per_minute: 10
+
+store:
+  path: data/events.sqlite
