@@ -10,9 +10,11 @@ from PIL import Image
 from sentinel.config import Config
 from sentinel.detect.base import Detector
 from sentinel.live import FrameResult, Tier1Engine, annotate_frame, run_replay
+from sentinel.live.render import write_contact_sheet
 from sentinel.schemas import BBox, Detection, ItemType
 from sentinel.sources.base import Frame
 from sentinel.track import IouTracker
+from sentinel.track.motion import make_motion_scenario, run_motion_scenario
 
 CLASSES = ("loose_battery", "battery_device", "lookalike")
 HAZARD_BOX = (2.0, 2.0, 14.0, 14.0)
@@ -256,3 +258,87 @@ def test_replay_rejects_session_without_images(tmp_path: Path) -> None:
     config = Config.model_validate({"detector": {"conf_threshold": 0.5}})
     with pytest.raises(FileNotFoundError, match="images"):
         run_replay(tmp_path, config, tmp_path / "out", detector=_ScriptedDetector({}))
+
+
+def test_replay_stride_skips_frames(tmp_path: Path) -> None:
+    session_dir = _make_session(tmp_path, frames=5)
+    detector = _ScriptedDetector({})
+    config = Config.model_validate({"live": {"stride": 2}})
+    stats = run_replay(
+        session_dir, config, tmp_path / "out", detector=detector, annotated_video=False
+    )
+    assert stats.frames == 3
+
+
+def test_contact_sheet_writes_one_png(tmp_path: Path) -> None:
+    frames = [np.full((24, 32, 3), 10 * index, dtype=np.uint8) for index in range(5)]
+    out = write_contact_sheet(frames, tmp_path / "sheet.png", cols=3, thumb_width=64)
+    assert out.is_file()
+    with Image.open(out) as image:
+        width, height = image.size
+    # 3 columns x 2 rows, 4 px gaps, 64 px thumbs at 4:3 ratio (48 px high)
+    assert width == 3 * 64 + 4 * 4
+    assert height == 2 * 48 + 3 * 4
+    with pytest.raises(ValueError):
+        write_contact_sheet([], tmp_path / "empty.png")
+
+
+def test_replay_writes_contact_sheet(tmp_path: Path) -> None:
+    session_dir = _make_session(tmp_path, frames=4)
+    detector = _ScriptedDetector({0: [(ItemType.LOOSE_BATTERY, 0.9, HAZARD_BOX)]})
+    config = Config.model_validate({"detector": {"conf_threshold": 0.5}})
+    out = tmp_path / "out"
+    run_replay(
+        session_dir,
+        config,
+        out,
+        detector=detector,
+        annotated_video=False,
+        contact_sheet=out / "contact_sheet.png",
+    )
+    assert (out / "contact_sheet.png").is_file()
+    summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+    assert summary["live"]["stride"] == 1
+    assert summary["tracker"]["center_gate"] == pytest.approx(3.0)
+
+
+# --- tracker motion bench --------------------------------------------------
+
+
+def test_tracker_motion_velocity_gate_keeps_ids() -> None:
+    # 1 FPS processing (measured YOLO-World speed) with frame stride 1, 2 and 3.
+    for stride in (1, 2):
+        scenario = make_motion_scenario(fps=1.0, stride=stride, belt_speed_m_s=0.15)
+        result = run_motion_scenario(
+            scenario,
+            IouTracker(iou_threshold=0.3, max_age=3, duplicate_iou=0.7, center_gate=3.0),
+        )
+        metrics = result["metrics"]
+        assert metrics["id_switches"] == 0
+        assert metrics["extra_fragments"] == 0
+        assert metrics["alerts_per_hazard_item"] == pytest.approx(1.0)
+        assert metrics["false_alerts_on_non_hazard"] == 0
+
+
+def test_tracker_motion_iou_only_fragments_at_measured_fps() -> None:
+    scenario = make_motion_scenario(fps=1.0, stride=1, belt_speed_m_s=0.15)
+    result = run_motion_scenario(
+        scenario,
+        IouTracker(iou_threshold=0.3, max_age=3, duplicate_iou=0.7, center_gate=0.0),
+    )
+    metrics = result["metrics"]
+    assert metrics["id_switches"] > 0
+    assert metrics["extra_fragments"] > 0
+    assert metrics["alerts_per_hazard_item"] > 1.0
+
+
+def test_tracker_motion_3fps_all_strides_keep_ids() -> None:
+    for stride in (1, 2, 3):
+        scenario = make_motion_scenario(fps=3.0, stride=stride, belt_speed_m_s=0.15)
+        result = run_motion_scenario(
+            scenario,
+            IouTracker(iou_threshold=0.3, max_age=3, duplicate_iou=0.7, center_gate=3.0),
+        )
+        metrics = result["metrics"]
+        assert metrics["id_switches"] == 0
+        assert metrics["alerts_per_hazard_item"] == pytest.approx(1.0)

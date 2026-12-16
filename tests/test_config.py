@@ -33,7 +33,26 @@ def test_load_default_config() -> None:
     assert cfg.tracker.iou_threshold == pytest.approx(0.3)
     assert cfg.tracker.max_age == 30
     assert cfg.tracker.duplicate_iou == pytest.approx(0.7)
+    assert cfg.tracker.center_gate == pytest.approx(3.0)
+    assert cfg.live.stride == 1
+    assert cfg.live.imgsz == 640
+    assert cfg.live.max_queue == 4
     assert cfg.store.path == "data/events.sqlite"
+
+
+def test_live_config_validation() -> None:
+    with pytest.raises(ValidationError):
+        Config.model_validate({"live": {"stride": 0}})
+    with pytest.raises(ValidationError):
+        Config.model_validate({"live": {"imgsz": 8}})
+    with pytest.raises(ValidationError):
+        Config.model_validate({"live": {"max_queue": 0}})
+    with pytest.raises(ValidationError):
+        Config.model_validate({"tracker": {"center_gate": -1}})
+    cfg = Config.model_validate({"live": {"stride": 3, "imgsz": 320, "max_queue": 8}})
+    assert cfg.live.stride == 3
+    assert cfg.live.imgsz == 320
+    assert cfg.live.max_queue == 8
 
 
 def test_tracker_config_validation() -> None:

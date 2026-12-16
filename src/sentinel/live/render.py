@@ -70,6 +70,45 @@ def write_video(frames: Iterable[np.ndarray], path: str | Path, fps: float = 10.
     return target
 
 
+def write_contact_sheet(
+    frames: Iterable[np.ndarray],
+    path: str | Path,
+    *,
+    cols: int = 4,
+    thumb_width: int = 320,
+) -> Path:
+    """Write a grid of annotated frames to one PNG for quick session review."""
+    if cols < 1:
+        raise ValueError("cols must be >= 1")
+    if thumb_width < 16:
+        raise ValueError("thumb_width must be >= 16")
+    images = [Image.fromarray(frame).convert("RGB") for frame in frames]
+    if not images:
+        raise ValueError("no frames to put on a contact sheet")
+    thumbs: list[Image.Image] = []
+    for image in images:
+        scale = thumb_width / image.width
+        height = max(1, int(round(image.height * scale)))
+        thumbs.append(image.resize((thumb_width, height), Image.LANCZOS))
+    cell_h = max(thumb.height for thumb in thumbs)
+    gap = 4
+    rows = (len(thumbs) + cols - 1) // cols
+    sheet = Image.new(
+        "RGB",
+        (cols * thumb_width + (cols + 1) * gap, rows * cell_h + (rows + 1) * gap),
+        (20, 20, 20),
+    )
+    for index, thumb in enumerate(thumbs):
+        row, col = divmod(index, cols)
+        x = gap + col * (thumb_width + gap)
+        y = gap + row * (cell_h + gap)
+        sheet.paste(thumb, (x, y))
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(target)
+    return target
+
+
 def write_frame_pngs(frames: Iterable[np.ndarray], directory: str | Path) -> list[Path]:
     """Save annotated RGB frames as PNG files in sorted order."""
     out = Path(directory)

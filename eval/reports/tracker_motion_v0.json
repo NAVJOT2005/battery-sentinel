@@ -1,0 +1,829 @@
+{
+  "schema_version": 1,
+  "kind": "tracker_motion_bench_synthetic",
+  "note": "Synthetic moving items with a perfect detector. This isolates the tracker. It is not own-capture accuracy. Add the same metrics to a report when real phone video with ground truth exists.",
+  "tracker_config": {
+    "iou_threshold": 0.3,
+    "max_age": 3,
+    "duplicate_iou": 0.7,
+    "center_gate": 3.0
+  },
+  "scenarios": [
+    {
+      "fps_label": "imgsz_640",
+      "fps": 3.873,
+      "stride": 1,
+      "n_frames": 75,
+      "step_px": 38.7,
+      "belt_speed_m_s": 0.15,
+      "iou_only": {
+        "metrics": {
+          "n_items": 3,
+          "n_hazard_items": 2,
+          "n_non_hazard_items": 1,
+          "id_switches": 0,
+          "fragmented_items": 0,
+          "extra_fragments": 0,
+          "total_alerts": 2,
+          "alerts_per_hazard_item": 1.0,
+          "false_alerts_on_non_hazard": 0,
+          "max_alerts_on_one_item": 1,
+          "per_item": {
+            "battery_0": {
+              "cls": "loose_battery",
+              "hazard": true,
+              "matched_frames": 31,
+              "track_ids": [
+                0
+              ],
+              "id_switches": 0,
+              "fragments": 0,
+              "alerts": 1
+            },
+            "battery_1": {
+              "cls": "loose_battery",
+              "hazard": true,
+              "matched_frames": 31,
+              "track_ids": [
+                1
+              ],
+              "id_switches": 0,
+              "fragments": 0,
+              "alerts": 1
+            },
+            "lookalike_2": {
+              "cls": "lookalike",
+              "hazard": false,
+              "matched_frames": 31,
+              "track_ids": [
+                2
+              ],
+              "id_switches": 0,
+              "fragments": 0,
+              "alerts": 0
+            }
+          }
+        },
+        "n_tracks": 3,
+        "alert_track_ids": [
+          0,
+          1
+        ]
+      },
+      "velocity_and_gate": {
+        "metrics": {
+          "n_items": 3,
+          "n_hazard_items": 2,
+          "n_non_hazard_items": 1,
+          "id_switches": 0,
+          "fragmented_items": 0,
+          "extra_fragments": 0,
+          "total_alerts": 2,
+          "alerts_per_hazard_item": 1.0,
+          "false_alerts_on_non_hazard": 0,
+          "max_alerts_on_one_item": 1,
+          "per_item": {
+            "battery_0": {
+              "cls": "loose_battery",
+              "hazard": true,
+              "matched_frames": 31,
+              "track_ids": [
+                0
+              ],
+              "id_switches": 0,
+              "fragments": 0,
+              "alerts": 1
+            },
+            "battery_1": {
+              "cls": "loose_battery",
+              "hazard": true,
+              "matched_frames": 31,
+              "track_ids": [
+                1
+              ],
+              "id_switches": 0,
+              "fragments": 0,
+              "alerts": 1
+            },
+            "lookalike_2": {
+              "cls": "lookalike",
+              "hazard": false,
+              "matched_frames": 31,
+              "track_ids": [
+                2
+              ],
+              "id_switches": 0,
+              "fragments": 0,
+              "alerts": 0
+            }
+          }
+        },
+        "n_tracks": 3,
+        "alert_track_ids": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "fps_label": "imgsz_640",
+      "fps": 3.873,
+      "stride": 2,
+      "n_frames": 38,
+      "step_px": 77.5,
+      "belt_speed_m_s": 0.15,
+      "iou_only": {
+        "metrics": {
+          "n_items": 3,
+          "n_hazard_items": 2,
+          "n_non_hazard_items": 1,
+          "id_switches": 42,
+          "fragmented_items": 3,
+          "extra_fragments": 42,
+          "total_alerts": 30,
+          "alerts_per_hazard_item": 15.0,
+          "false_alerts_on_non_hazard": 0,
+          "max_alerts_on_one_item": 15,
+          "per_item": {
+            "battery_0": {
+              "cls": "loose_battery",
+              "hazard": true,
+              "matched_frames": 15,
+              "track_ids": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                10,
+                12,
+                14,
+                16,
+                18,
+                20
+              ],
+              "id_switches": 14,
+              "fragments": 14,
+              "alerts": 15
+            },
+            "battery_1": {
+              "cls": "loose_battery",
+              "hazard": true,
+              "matched_frames": 15,
+              "track_ids": [
+                9,
+                11,
+                13,
+                15,
+                17,
+                19,
+                21,
+                22,
+                23,
+                25,
+                27,
+                29,
+                31,
+                33,
+                35
+              ],
+              "id_switches": 14,
+              "fragments": 14,
+              "alerts": 15
+            },
+            "lookalike_2": {
+              "cls": "lookalike",
+              "hazard": false,
+              "matched_frames": 15,
+              "track_ids": [
+                24,
+                26,
+                28,
+                30,
+                32,
+                34,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42,
+                43,
+                44
+              ],
+              "id_switches": 14,
+              "fragments": 14,
+              "alerts": 0
+            }
+          }
+        },
+        "n_tracks": 45,
+        "alert_track_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          25,
+          27,
+          29,
+          31,
+          33,
+          35
+        ]
+      },
+      "velocity_and_gate": {
+        "metrics": {
+          "n_items": 3,
+          "n_hazard_items": 2,
+          "n_non_hazard_items": 1,
+          "id_switches": 0,
+          "fragmented_items": 0,
+          "extra_fragments": 0,
+          "total_alerts": 2,
+          "alerts_per_hazard_item": 1.0,
+          "false_alerts_on_non_hazard": 0,
+          "max_alerts_on_one_item": 1,
+          "per_item": {
+            "battery_0": {
+              "cls": "loose_battery",
+              "hazard": true,
+              "matched_frames": 15,
+              "track_ids": [
+                0
+              ],
+              "id_switches": 0,
+              "fragments": 0,
+              "alerts": 1
+            },
+            "battery_1": {
+              "cls": "loose_battery",
+              "hazard": true,
+              "matched_frames": 15,
+              "track_ids": [
+                1
+              ],
+              "id_switches": 0,
+              "fragments": 0,
+              "alerts": 1
+            },
+            "lookalike_2": {
+              "cls": "lookalike",
+              "hazard": false,
+              "matched_frames": 15,
+              "track_ids": [
+                2
+              ],
+              "id_switches": 0,
+              "fragments": 0,
+              "alerts": 0
+            }
+          }
+        },
+        "n_tracks": 3,
+        "alert_track_ids": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "fps_label": "imgsz_640",
+      "fps": 3.873,
+      "stride": 3,
+      "n_frames": 26,
+      "step_px": 116.2,
+      "belt_speed_m_s": 0.15,
+      "iou_only": {
+        "metrics": {
+          "n_items": 3,
+          "n_hazard_items": 2,
+          "n_non_hazard_items": 1,
+          "id_switches": 30,
+          "fragmented_items": 3,
+          "extra_fragments": 30,
+          "total_alerts": 22,
+          "alerts_per_hazard_item": 11.0,
+          "false_alerts_on_non_hazard": 0,
+          "max_alerts_on_one_item": 11,
+          "per_item": {
+            "battery_0": {
+              "cls": "loose_battery",
+              "hazard": true,
+              "matched_frames": 11,
+              "track_ids": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                7,
+                9,
+                11,
+                13,
+                15
+              ],
+              "id_switches": 10,
+              "fragments": 10,
+              "alerts": 11
+            },
+            "battery_1": {
+              "cls": "loose_battery",
+              "hazard": true,
+              "matched_frames": 11,
+              "track_ids": [
+                6,
+                8,
+                10,
+                12,
+                14,
+                16,
+                18,
+                20,
+                22,
+                24,
+                26
+              ],
+              "id_switches": 10,
+              "fragments": 10,
+              "alerts": 11
+            },
+            "lookalike_2": {
+              "cls": "lookalike",
+              "hazard": false,
+              "matched_frames": 11,
+              "track_ids": [
+                17,
+                19,
+                21,
+                23,
+                25,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32
+              ],
+              "id_switches": 10,
+              "fragments": 10,
+              "alerts": 0
+            }
+          }
+        },
+        "n_tracks": 33,
+        "alert_track_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          18,
+          20,
+          22,
+          24,
+          26
+        ]
+      },
+      "velocity_and_gate": {
+        "metrics": {
+          "n_items": 3,
+          "n_hazard_items": 2,
+          "n_non_hazard_items": 1,
+          "id_switches": 0,
+          "fragmented_items": 0,
+          "extra_fragments": 0,
+          "total_alerts": 2,
+          "alerts_per_hazard_item": 1.0,
+          "false_alerts_on_non_hazard": 0,
+          "max_alerts_on_one_item": 1,
+          "per_item": {
+            "battery_0": {
+              "cls": "loose_battery",
+              "hazard": true,
+              "matched_frames": 11,
+              "track_ids": [
+                0
+              ],
+              "id_switches": 0,
+              "fragments": 0,
+              "alerts": 1
+            },
+            "battery_1": {
+              "cls": "loose_battery",
+              "hazard": true,
+              "matched_frames": 11,
+              "track_ids": [
+                1
+              ],
+              "id_switches": 0,
+              "fragments": 0,
+              "alerts": 1
+            },
+            "lookalike_2": {
+              "cls": "lookalike",
+              "hazard": false,
+              "matched_frames": 11,
+              "track_ids": [
+                2
+              ],
+              "id_switches": 0,
+              "fragments": 0,
+              "alerts": 0
+            }
+          }
+        },
+        "n_tracks": 3,
+        "alert_track_ids": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "fps_label": "imgsz_320",
+      "fps": 10.447,
+      "stride": 1,
+      "n_frames": 201,
+      "step_px": 14.4,
+      "belt_speed_m_s": 0.15,
+      "iou_only": {
+        "metrics": {
+          "n_items": 3,
+          "n_hazard_items": 2,
+          "n_non_hazard_items": 1,
+          "id_switches": 0,
+          "fragmented_items": 0,
+          "extra_fragments": 0,
+          "total_alerts": 2,
+          "alerts_per_hazard_item": 1.0,
+          "false_alerts_on_non_hazard": 0,
+          "max_alerts_on_one_item": 1,
+          "per_item": {
+            "battery_0": {
+              "cls": "loose_battery",
+              "hazard": true,
+              "matched_frames": 83,
+              "track_ids": [
+                0
+              ],
+              "id_switches": 0,
+              "fragments": 0,
+              "alerts": 1
+            },
+            "battery_1": {
+              "cls": "loose_battery",
+              "hazard": true,
+              "matched_frames": 82,
+              "track_ids": [
+                1
+              ],
+              "id_switches": 0,
+              "fragments": 0,
+              "alerts": 1
+            },
+            "lookalike_2": {
+              "cls": "lookalike",
+              "hazard": false,
+              "matched_frames": 82,
+              "track_ids": [
+                2
+              ],
+              "id_switches": 0,
+              "fragments": 0,
+              "alerts": 0
+            }
+          }
+        },
+        "n_tracks": 3,
+        "alert_track_ids": [
+          0,
+          1
+        ]
+      },
+      "velocity_and_gate": {
+        "metrics": {
+          "n_items": 3,
+          "n_hazard_items": 2,
+          "n_non_hazard_items": 1,
+          "id_switches": 0,
+          "fragmented_items": 0,
+          "extra_fragments": 0,
+          "total_alerts": 2,
+          "alerts_per_hazard_item": 1.0,
+          "false_alerts_on_non_hazard": 0,
+          "max_alerts_on_one_item": 1,
+          "per_item": {
+            "battery_0": {
+              "cls": "loose_battery",
+              "hazard": true,
+              "matched_frames": 83,
+              "track_ids": [
+                0
+              ],
+              "id_switches": 0,
+              "fragments": 0,
+              "alerts": 1
+            },
+            "battery_1": {
+              "cls": "loose_battery",
+              "hazard": true,
+              "matched_frames": 82,
+              "track_ids": [
+                1
+              ],
+              "id_switches": 0,
+              "fragments": 0,
+              "alerts": 1
+            },
+            "lookalike_2": {
+              "cls": "lookalike",
+              "hazard": false,
+              "matched_frames": 82,
+              "track_ids": [
+                2
+              ],
+              "id_switches": 0,
+              "fragments": 0,
+              "alerts": 0
+            }
+          }
+        },
+        "n_tracks": 3,
+        "alert_track_ids": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "fps_label": "imgsz_320",
+      "fps": 10.447,
+      "stride": 2,
+      "n_frames": 101,
+      "step_px": 28.7,
+      "belt_speed_m_s": 0.15,
+      "iou_only": {
+        "metrics": {
+          "n_items": 3,
+          "n_hazard_items": 2,
+          "n_non_hazard_items": 1,
+          "id_switches": 0,
+          "fragmented_items": 0,
+          "extra_fragments": 0,
+          "total_alerts": 2,
+          "alerts_per_hazard_item": 1.0,
+          "false_alerts_on_non_hazard": 0,
+          "max_alerts_on_one_item": 1,
+          "per_item": {
+            "battery_0": {
+              "cls": "loose_battery",
+              "hazard": true,
+              "matched_frames": 41,
+              "track_ids": [
+                0
+              ],
+              "id_switches": 0,
+              "fragments": 0,
+              "alerts": 1
+            },
+            "battery_1": {
+              "cls": "loose_battery",
+              "hazard": true,
+              "matched_frames": 41,
+              "track_ids": [
+                1
+              ],
+              "id_switches": 0,
+              "fragments": 0,
+              "alerts": 1
+            },
+            "lookalike_2": {
+              "cls": "lookalike",
+              "hazard": false,
+              "matched_frames": 41,
+              "track_ids": [
+                2
+              ],
+              "id_switches": 0,
+              "fragments": 0,
+              "alerts": 0
+            }
+          }
+        },
+        "n_tracks": 3,
+        "alert_track_ids": [
+          0,
+          1
+        ]
+      },
+      "velocity_and_gate": {
+        "metrics": {
+          "n_items": 3,
+          "n_hazard_items": 2,
+          "n_non_hazard_items": 1,
+          "id_switches": 0,
+          "fragmented_items": 0,
+          "extra_fragments": 0,
+          "total_alerts": 2,
+          "alerts_per_hazard_item": 1.0,
+          "false_alerts_on_non_hazard": 0,
+          "max_alerts_on_one_item": 1,
+          "per_item": {
+            "battery_0": {
+              "cls": "loose_battery",
+              "hazard": true,
+              "matched_frames": 41,
+              "track_ids": [
+                0
+              ],
+              "id_switches": 0,
+              "fragments": 0,
+              "alerts": 1
+            },
+            "battery_1": {
+              "cls": "loose_battery",
+              "hazard": true,
+              "matched_frames": 41,
+              "track_ids": [
+                1
+              ],
+              "id_switches": 0,
+              "fragments": 0,
+              "alerts": 1
+            },
+            "lookalike_2": {
+              "cls": "lookalike",
+              "hazard": false,
+              "matched_frames": 41,
+              "track_ids": [
+                2
+              ],
+              "id_switches": 0,
+              "fragments": 0,
+              "alerts": 0
+            }
+          }
+        },
+        "n_tracks": 3,
+        "alert_track_ids": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "fps_label": "imgsz_320",
+      "fps": 10.447,
+      "stride": 3,
+      "n_frames": 68,
+      "step_px": 43.1,
+      "belt_speed_m_s": 0.15,
+      "iou_only": {
+        "metrics": {
+          "n_items": 3,
+          "n_hazard_items": 2,
+          "n_non_hazard_items": 1,
+          "id_switches": 0,
+          "fragmented_items": 0,
+          "extra_fragments": 0,
+          "total_alerts": 2,
+          "alerts_per_hazard_item": 1.0,
+          "false_alerts_on_non_hazard": 0,
+          "max_alerts_on_one_item": 1,
+          "per_item": {
+            "battery_0": {
+              "cls": "loose_battery",
+              "hazard": true,
+              "matched_frames": 27,
+              "track_ids": [
+                0
+              ],
+              "id_switches": 0,
+              "fragments": 0,
+              "alerts": 1
+            },
+            "battery_1": {
+              "cls": "loose_battery",
+              "hazard": true,
+              "matched_frames": 27,
+              "track_ids": [
+                1
+              ],
+              "id_switches": 0,
+              "fragments": 0,
+              "alerts": 1
+            },
+            "lookalike_2": {
+              "cls": "lookalike",
+              "hazard": false,
+              "matched_frames": 28,
+              "track_ids": [
+                2
+              ],
+              "id_switches": 0,
+              "fragments": 0,
+              "alerts": 0
+            }
+          }
+        },
+        "n_tracks": 3,
+        "alert_track_ids": [
+          0,
+          1
+        ]
+      },
+      "velocity_and_gate": {
+        "metrics": {
+          "n_items": 3,
+          "n_hazard_items": 2,
+          "n_non_hazard_items": 1,
+          "id_switches": 0,
+          "fragmented_items": 0,
+          "extra_fragments": 0,
+          "total_alerts": 2,
+          "alerts_per_hazard_item": 1.0,
+          "false_alerts_on_non_hazard": 0,
+          "max_alerts_on_one_item": 1,
+          "per_item": {
+            "battery_0": {
+              "cls": "loose_battery",
+              "hazard": true,
+              "matched_frames": 27,
+              "track_ids": [
+                0
+              ],
+              "id_switches": 0,
+              "fragments": 0,
+              "alerts": 1
+            },
+            "battery_1": {
+              "cls": "loose_battery",
+              "hazard": true,
+              "matched_frames": 27,
+              "track_ids": [
+                1
+              ],
+              "id_switches": 0,
+              "fragments": 0,
+              "alerts": 1
+            },
+            "lookalike_2": {
+              "cls": "lookalike",
+              "hazard": false,
+              "matched_frames": 28,
+              "track_ids": [
+                2
+              ],
+              "id_switches": 0,
+              "fragments": 0,
+              "alerts": 0
+            }
+          }
+        },
+        "n_tracks": 3,
+        "alert_track_ids": [
+          0,
+          1
+        ]
+      }
+    }
+  ]
+}

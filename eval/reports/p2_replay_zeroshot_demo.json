@@ -27,49 +27,7 @@
       "frame_id": 2,
       "score": 0.3918106257915497,
       "timestamp": 2.0,
-      "track_id": 2
-    },
-    {
-      "alert_id": 2,
-      "bbox": {
-        "x1": 27.411758422851562,
-        "x2": 211.17384338378906,
-        "y1": 129.99545288085938,
-        "y2": 364.2361755371094
-      },
-      "class_name": "loose_battery",
-      "frame_id": 3,
-      "score": 0.37497350573539734,
-      "timestamp": 3.0,
-      "track_id": 3
-    },
-    {
-      "alert_id": 3,
-      "bbox": {
-        "x1": 296.61505126953125,
-        "x2": 420.92266845703125,
-        "y1": 126.44479370117188,
-        "y2": 408.0245666503906
-      },
-      "class_name": "loose_battery",
-      "frame_id": 9,
-      "score": 0.5258148908615112,
-      "timestamp": 9.0,
-      "track_id": 4
-    },
-    {
-      "alert_id": 4,
-      "bbox": {
-        "x1": 302.70709228515625,
-        "x2": 494.60064697265625,
-        "y1": 251.74679565429688,
-        "y2": 342.6197204589844
-      },
-      "class_name": "loose_battery",
-      "frame_id": 10,
-      "score": 0.28597718477249146,
-      "timestamp": 10.0,
-      "track_id": 5
+      "track_id": 1
     }
   ],
   "detector": {
@@ -79,6 +37,7 @@
       "lookalike"
     ],
     "conf_threshold": 0.25,
+    "imgsz": 640,
     "kind": "yoloworld",
     "model": "data/weights/yolov8s-worldv2.pt",
     "prompts": {
@@ -89,13 +48,19 @@
     "weights_sha256": "9b2c17ab6124a913e9b3a5c170617920d91b0f01111a8479da69f00e2cf27792"
   },
   "kind": "live_tier1_replay",
-  "n_alerts": 5,
+  "live": {
+    "imgsz": 640,
+    "max_queue": 4,
+    "stride": 1
+  },
+  "n_alerts": 2,
   "n_frames": 12,
-  "n_tracks": 6,
-  "note": "12 public val images from the CC0 battery/dice/toycar dataset. Placeholder zero-shot Tier-1 demo, not an evaluation report.",
+  "n_tracks": 2,
+  "note": "P2 demo replay: 12 public val frames, zero-shot YOLO-World-s placeholder, CPU",
   "schema_version": 1,
   "session": "public_demo",
   "tracker": {
+    "center_gate": 3.0,
     "duplicate_iou": 0.7,
     "iou_threshold": 0.3,
     "max_age": 30

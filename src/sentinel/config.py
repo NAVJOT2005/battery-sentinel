@@ -124,12 +124,28 @@ class TrackerConfig(_Section):
     iou_threshold: float = Field(default=0.3, gt=0.0, le=1.0)
     max_age: int = Field(default=30, ge=0)
     duplicate_iou: float = Field(default=0.7, gt=0.0, le=1.0)
+    # Constant-velocity prediction plus a centre-distance gate in box widths.
+    # 0 disables the gate (IoU matching only).
+    center_gate: float = Field(default=3.0, ge=0.0, le=20.0)
 
     @model_validator(mode="after")
     def _tracker_rules(self) -> TrackerConfig:
         if self.duplicate_iou < self.iou_threshold:
             raise ValueError("tracker.duplicate_iou must be >= tracker.iou_threshold")
         return self
+
+
+class LiveConfig(_Section):
+    """Live processing speed knobs.
+
+    stride: process every Nth frame from the source.
+    imgsz: detector input size.
+    max_queue: bound of the verifier worker queue (P3).
+    """
+
+    stride: int = Field(default=1, ge=1)
+    imgsz: int = Field(default=640, ge=32)
+    max_queue: int = Field(default=4, ge=1)
 
 
 def default_providers() -> tuple[ProviderConfig, ...]:
@@ -224,6 +240,7 @@ class Config(_Section):
     source: SourceConfig = Field(default_factory=SourceConfig)
     detector: DetectorConfig = Field(default_factory=DetectorConfig)
     tracker: TrackerConfig = Field(default_factory=TrackerConfig)
+    live: LiveConfig = Field(default_factory=LiveConfig)
     verify: VerifyConfig = Field(default_factory=VerifyConfig)
     policy: PolicyConfig = Field(default_factory=PolicyConfig)
     eval: EvalConfig = Field(default_factory=EvalConfig)

@@ -129,6 +129,7 @@ class YoloDetector(Detector):
         kind: str = "yolo",
         prompts: Mapping[str, str] | None = None,
         loader: Callable[[str], Any] | None = None,
+        imgsz: int = 640,
     ) -> None:
         if not model_path:
             raise ValueError("detector.model is not set in the config")
@@ -139,6 +140,7 @@ class YoloDetector(Detector):
         self.conf_threshold = conf_threshold
         self.kind = kind
         self.prompts = dict(prompts or {})
+        self.imgsz = imgsz
         self._loader = loader or _default_loader
         self._model: Any = None
 
@@ -169,7 +171,12 @@ class YoloDetector(Detector):
         model = self.load()
         # Ultralytics treats numpy arrays as BGR. A PIL image keeps our RGB order.
         results = list(
-            model.predict(source=Image.fromarray(image), conf=self.conf_threshold, verbose=False)
+            model.predict(
+                source=Image.fromarray(image),
+                conf=self.conf_threshold,
+                imgsz=self.imgsz,
+                verbose=False,
+            )
         )
         if not results:
             return []
@@ -190,4 +197,5 @@ def build_detector(config: Config) -> Detector:
         conf_threshold=detector.conf_threshold,
         kind=detector.kind,
         prompts=detector.prompts,
+        imgsz=config.live.imgsz,
     )

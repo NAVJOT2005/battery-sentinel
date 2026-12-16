@@ -78,6 +78,10 @@ def config_check(
     table.add_row("detector.kind", cfg.detector.kind)
     table.add_row("detector.model", str(cfg.detector.model))
     table.add_row("detector.conf_threshold", f"{cfg.detector.conf_threshold:.2f}")
+    table.add_row("live.stride", str(cfg.live.stride))
+    table.add_row("live.imgsz", str(cfg.live.imgsz))
+    table.add_row("live.max_queue", str(cfg.live.max_queue))
+    table.add_row("tracker.center_gate", f"{cfg.tracker.center_gate:.2f}")
     table.add_row("verify.enabled", str(cfg.verify.enabled))
     table.add_row(
         "verify.trigger_band",
@@ -277,6 +281,9 @@ def live_run(
     annotated_dir: Annotated[
         Path | None, typer.Option("--annotated-dir", help="Write annotated frames as PNGs here.")
     ] = None,
+    contact_sheet: Annotated[
+        Path | None, typer.Option("--contact-sheet", help="Write a grid of annotated frames here.")
+    ] = None,
     show: Annotated[
         bool, typer.Option("--show", help="Open a preview window. Press q to stop.")
     ] = False,
@@ -295,6 +302,7 @@ def live_run(
             out_events=out_events,
             out_summary=out_summary,
             annotated_dir=annotated_dir,
+            contact_sheet=contact_sheet,
             show=show,
             max_frames=max_frames,
         )
@@ -331,6 +339,9 @@ def live_replay(
     annotated_dir: Annotated[
         Path | None, typer.Option("--annotated-dir", help="Also save annotated PNG frames here.")
     ] = None,
+    contact_sheet: Annotated[
+        Path | None, typer.Option("--contact-sheet", help="Write a grid of annotated frames here.")
+    ] = None,
     video_fps: Annotated[
         float, typer.Option("--video-fps", help="FPS for the annotated replay video.")
     ] = 10.0,
@@ -350,6 +361,7 @@ def live_replay(
             target,
             annotated_video=not no_video,
             annotated_dir=annotated_dir,
+            contact_sheet=contact_sheet,
             video_fps=video_fps,
             note=note,
         )

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "kind": "live_speed_bench",
+  "model": "data/weights/yolov8s-worldv2.pt",
+  "detector_kind": "yoloworld",
+  "weights_sha256": "9b2c17ab6124a913e9b3a5c170617920d91b0f01111a8479da69f00e2cf27792",
+  "conf_threshold": 0.25,
+  "device": "cpu",
+  "image_source": "data/sessions/public_demo/images",
+  "note": "Speed only. No accuracy claim. Measured on this CPU with CPU torch. The zero-shot YOLO-World model is a placeholder, not trained weights.",
+  "results": [
+    {
+      "imgsz": 640,
+      "n_frames": 12,
+      "load_s": 9.399,
+      "elapsed_s": 3.099,
+      "fps": 3.873,
+      "latency_ms_p50": 235.5,
+      "latency_ms_p95": 505.3,
+      "latency_ms_mean": 258.2,
+      "detections": 10
+    },
+    {
+      "imgsz": 320,
+      "n_frames": 12,
+      "load_s": 2.893,
+      "elapsed_s": 1.149,
+      "fps": 10.447,
+      "latency_ms_p50": 82.7,
+      "latency_ms_p95": 235.7,
+      "latency_ms_mean": 95.7,
+      "detections": 5
+    }
+  ]
+}

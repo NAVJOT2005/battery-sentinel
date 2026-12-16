@@ -18,7 +18,7 @@ from sentinel.config import Config
 from sentinel.detect.base import Detector
 from sentinel.eval.manifest import sha256_file
 from sentinel.live.engine import FrameResult, Tier1Engine
-from sentinel.live.render import annotate_frame, write_frame_pngs, write_video
+from sentinel.live.render import annotate_frame, write_contact_sheet, write_frame_pngs, write_video
 from sentinel.schemas import Alert
 from sentinel.sources import FolderSource, build_source
 from sentinel.track.tracker import IouTracker
@@ -50,6 +50,7 @@ def build_engine(
         iou_threshold=config.tracker.iou_threshold,
         max_age=config.tracker.max_age,
         duplicate_iou=config.tracker.duplicate_iou,
+        center_gate=config.tracker.center_gate,
     )
     threshold = config.detector.conf_threshold if alert_threshold is None else alert_threshold
     return Tier1Engine(detector, alert_threshold=threshold, tracker=tracker)
@@ -61,6 +62,7 @@ def detector_meta(config: Config) -> dict[str, Any]:
         "kind": config.detector.kind,
         "model": config.detector.model,
         "conf_threshold": config.detector.conf_threshold,
+        "imgsz": config.live.imgsz,
         "classes": list(config.detector.classes),
         "prompts": dict(config.detector.prompts),
     }
@@ -91,6 +93,12 @@ def _summary(
             "iou_threshold": config.tracker.iou_threshold,
             "max_age": config.tracker.max_age,
             "duplicate_iou": config.tracker.duplicate_iou,
+            "center_gate": config.tracker.center_gate,
+        },
+        "live": {
+            "stride": config.live.stride,
+            "imgsz": config.live.imgsz,
+            "max_queue": config.live.max_queue,
         },
         "alert_threshold": config.detector.conf_threshold,
         "n_frames": frames,
@@ -105,12 +113,17 @@ def _run_frames(
     engine: Tier1Engine,
     *,
     annotate: bool,
+    stride: int = 1,
 ) -> tuple[int, list[Alert], list[Any], float]:
+    if stride < 1:
+        raise ValueError("stride must be >= 1")
     started = time.perf_counter()
     count = 0
     alerts: list[Alert] = []
     annotated: list[Any] = []
-    for frame in frames:
+    for index, frame in enumerate(frames):
+        if index % stride != 0:
+            continue
         result: FrameResult = engine.process(frame)
         count += 1
         alerts.extend(result.alerts)
@@ -128,6 +141,7 @@ def run_replay(
     detector: Detector | None = None,
     annotated_video: bool = True,
     annotated_dir: str | Path | None = None,
+    contact_sheet: str | Path | None = None,
     video_fps: float = 10.0,
     note: str | None = None,
 ) -> RunStats:
@@ -141,9 +155,9 @@ def run_replay(
     active_detector = detector if detector is not None else _make_detector(config)
     engine = build_engine(config, active_detector)
     source = FolderSource(images_dir, session=session_path.name)
-    want_annotated = annotated_video or annotated_dir is not None
+    want_annotated = annotated_video or annotated_dir is not None or contact_sheet is not None
     count, alerts, annotated, elapsed = _run_frames(
-        source.frames(), engine, annotate=want_annotated
+        source.frames(), engine, annotate=want_annotated, stride=config.live.stride
     )
     summary = _summary(config, count, len(engine.tracker.history()), alerts, "live_tier1_replay")
     summary["session"] = session_path.name
@@ -157,6 +171,8 @@ def run_replay(
         write_video(annotated, output / "annotated.mp4", fps=video_fps)
     if annotated_dir is not None:
         write_frame_pngs(annotated, annotated_dir)
+    if contact_sheet is not None and annotated:
+        write_contact_sheet(annotated, contact_sheet)
     fps = count / elapsed if elapsed > 0 else 0.0
     return RunStats(
         frames=count,
@@ -182,13 +198,17 @@ def run_live(
     out_events: str | Path | None = None,
     out_summary: str | Path | None = None,
     annotated_dir: str | Path | None = None,
+    contact_sheet: str | Path | None = None,
     show: bool = False,
     max_frames: int | None = None,
 ) -> RunStats:
     """Run Tier 1 on the configured source (webcam, video or folder)."""
     active_detector = detector if detector is not None else _make_detector(config)
     engine = build_engine(config, active_detector)
-    want_annotated = show or out_video is not None or annotated_dir is not None
+    want_annotated = (
+        show or out_video is not None or annotated_dir is not None or contact_sheet is not None
+    )
+    stride = config.live.stride
     started = time.perf_counter()
     count = 0
     alerts: list[Alert] = []
@@ -199,9 +219,11 @@ def run_live(
 
         cv2 = _cv2
     with build_source(config) as source:
-        for frame in source.frames():
+        for index, frame in enumerate(source.frames()):
             if max_frames is not None and count >= max_frames:
                 break
+            if index % stride != 0:
+                continue
             result = engine.process(frame)
             count += 1
             alerts.extend(result.alerts)
@@ -228,6 +250,8 @@ def run_live(
         write_video(annotated, out_video, fps=10.0)
     if annotated_dir is not None:
         write_frame_pngs(annotated, annotated_dir)
+    if contact_sheet is not None and annotated:
+        write_contact_sheet(annotated, contact_sheet)
     fps = count / elapsed if elapsed > 0 else 0.0
     return RunStats(
         frames=count,

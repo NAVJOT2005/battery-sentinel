@@ -36,8 +36,8 @@ class _FakeModel:
         self.results = results or []
         self.calls = []
 
-    def predict(self, source, conf=0.25, verbose=False):
-        self.calls.append({"source": source, "conf": conf, "verbose": verbose})
+    def predict(self, source, conf=0.25, imgsz=640, verbose=False):
+        self.calls.append({"source": source, "conf": conf, "imgsz": imgsz, "verbose": verbose})
         return self.results
 
 
@@ -98,6 +98,7 @@ def test_detector_parses_boxes_and_class_indexes() -> None:
     assert detection.frame_id == 7
     call = model.calls[0]
     assert call["conf"] == pytest.approx(0.4)
+    assert call["imgsz"] == 640
     assert call["verbose"] is False
     assert isinstance(call["source"], Image.Image)
     assert call["source"].mode == "RGB"
@@ -179,7 +180,8 @@ def test_build_detector_uses_config_settings() -> None:
                 "conf_threshold": 0.1,
                 "classes": ["loose_battery"],
                 "prompts": {"loose_battery": "battery"},
-            }
+            },
+            "live": {"imgsz": 320},
         }
     )
     detector = build_detector(cfg)
@@ -188,3 +190,4 @@ def test_build_detector_uses_config_settings() -> None:
     assert detector.kind == "yoloworld"
     assert detector.conf_threshold == pytest.approx(0.1)
     assert detector.prompts == {"loose_battery": "battery"}
+    assert detector.imgsz == 320

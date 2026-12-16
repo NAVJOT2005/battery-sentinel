@@ -25,6 +25,12 @@ tracker:
   iou_threshold: 0.3 # IoU needed to match a detection to an active track
   max_age: 30 # drop a track after this many missed frames
   duplicate_iou: 0.7 # suppress overlapping detections in one frame
+  center_gate: 3.0 # centre-distance gate in box widths (0 = IoU only)
+
+live:
+  stride: 1 # process every Nth frame from the source
+  imgsz: 640 # detector input size
+  max_queue: 4 # bound of the verifier worker queue
 
 verify:
   enabled: false
