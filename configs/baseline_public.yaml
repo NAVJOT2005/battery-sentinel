@@ -1,0 +1,27 @@
+# Public external baseline (P1): zero-shot open-vocabulary YOLO-World.
+# Used only to prove the eval harness on real public images until own capture exists.
+# It is not a product model and makes no accuracy claim about own capture.
+
+source:
+  kind: folder
+  path: samples/session_a
+  session: session_a
+
+detector:
+  kind: yoloworld
+  model: data/weights/yolov8s-worldv2.pt # Ultralytics download; gitignored
+  conf_threshold: 0.05 # low floor to keep a score distribution for the recall curve
+  classes:
+    - loose_battery
+    - battery_device
+    - lookalike
+  prompts:
+    loose_battery: battery
+    battery_device: vape
+    lookalike: bottle
+
+verify:
+  enabled: false
+
+policy:
+  false_alarm_budget: 5

@@ -1,0 +1,4878 @@
+{
+  "name": "public_external_battery_dice_toycars_v0",
+  "synthetic": false,
+  "license": "CC0 1.0 Public Domain",
+  "source": "Kaggle: markcsizmadia/object-detection-batteries-dices-and-toy-cars (M. A. Csizmadia, 2020, University of Manchester; CC0 1.0)",
+  "classes": [
+    "loose_battery",
+    "lookalike"
+  ],
+  "files": {
+    "dataset/val/images/00000000.jpg": "c4209eb3df6e43122df94d0b90217784923dcae1c0dc88732cb6b1d3b745008c",
+    "dataset/val/images/00000001.jpg": "b0a60ac87180559f4f48120ebc4aa617bae94ff4ac784bc9f85fa3dca37c35a8",
+    "dataset/val/images/00000002.jpg": "ba48c1400658dff2041716f3d38db368e4ff218952311b8aaa14f9e6d641e8db",
+    "dataset/val/images/00000003.jpg": "8a2422e74c411c00181f8298f008c076e21d355340a40b45776191946545f3d5",
+    "dataset/val/images/00000004.jpg": "c52fd36b8a4ef4fe349dab3fd9b3e5f9ea534865b69eda4b66f5f390ccbf0083",
+    "dataset/val/images/00000005.jpg": "5c9ac4729fdd308f6c1069a40f62c9cedbaffdb753c3805da10a81c4fd32c03c",
+    "dataset/val/images/00000006.jpg": "079f28f9f6709ef401901780b2ff71d3189691669be83f949e31d7a74e383d80",
+    "dataset/val/images/00000007.jpg": "555928980fa56ec671788be68a12ea887c3049d03796f423d58f1f19dadc80d6",
+    "dataset/val/images/00000008.jpg": "e09c39118b612a73a2f55ff9784cd85927ed6a1b8259dcfe8421b8cf06ad9a2e",
+    "dataset/val/images/00000009.jpg": "b1d3411172a1df88441775714521976ff7d78e58828bfe006e1dce5aa986dd27",
+    "dataset/val/images/00000010.jpg": "7b7dca463c4756b67f0377a749336f737c6ed486d0be9cb79086bdfbbe605a8d",
+    "dataset/val/images/00000231.jpg": "16d3ea5829cd16978f1fb1a2bd22f1522dc52187c0b61ee4129ad9c37535b384",
+    "dataset/val/images/00000232.jpg": "a5b39e0f48ac6e069ef026cef236ee439fb65179ff178c089f084e2b477ea987",
+    "dataset/val/images/00000233.jpg": "c58dd37177e0bdd000850c7516189a58bb91206a6832b85161d54a87a0cf7a31",
+    "dataset/val/images/00000234.jpg": "decb6b6da8bec25b9fffec8abaa518a59fdd2ac4ac7330fbbe73cde9564b5495",
+    "dataset/val/images/00000235.jpg": "4984b373478421130c87a12eaf67e2160c6344e65cee78d9cb5b0f8be9a49fe8",
+    "dataset/val/images/00000236.jpg": "d32c28d287a704409b0e006cb3868d073614681cc2f976a11839686437b846ea",
+    "dataset/val/images/00000237.jpg": "cecd5766ca749f0f9e025367a752873c8d7f954c643135cdbc114b617f6b688e",
+    "dataset/val/images/00000238.jpg": "30e632aee5590e6f3040b45ef91f8d2bb8b1de56e2b776aaddcce129ebb11927",
+    "dataset/val/images/00000239.jpg": "2ee15dcad0ffa28b42753cd4b32c9b760559e6007b0f40d4e8b8c8d092d81cca",
+    "dataset/val/images/00000240.jpg": "38078368028325a756fe8685582277e59a691976c3d6128dc9658b25efa76e59",
+    "dataset/val/images/00000241.jpg": "2278784db06d7f9a4d97181eafbe505cec7db856023657e409e137165d891393",
+    "dataset/val/images/00000352.jpg": "11b467420f3113b43cc14262fd31a6912534b86c6672aecf97a677115a8655b4",
+    "dataset/val/images/00000353.jpg": "e4c241afb3d5540746e70dfdf5f7ee23aa6e18acc9711781074248e234541af6",
+    "dataset/val/images/00000354.jpg": "8bf28855d3dd2b0ecf0a08590603e151ed1ad6cc9613b4aed21b5815bd58ee36",
+    "dataset/val/images/00000355.jpg": "8e80aa18b4046360de9b64757f20293680c545efade1bdefe1ac3321b702ba09",
+    "dataset/val/images/00000356.jpg": "476da3974cd7aaf3b1ce444f9f82afbef846f72a0ea14d84bc8618957cf98ac6",
+    "dataset/val/images/00000357.jpg": "0591007b85854c22f131b387af580f7564c806cf331dc8368cc22f256c4b8af4",
+    "dataset/val/images/00000358.jpg": "a7fb66037ba2d5ded5c5f09972b4b4939cadeaf0192a37510b98f8a0e09ad678",
+    "dataset/val/images/00000359.jpg": "abe3471b5b8b3b1ee4ee96b15fc275adad7a9e2381b304dd0da145ed4d8e8e48",
+    "dataset/val/images/00000360.jpg": "90092f20a24bf204e94ea1fba487f273ea9cbf83350c11c15120f1cb297b62cd",
+    "dataset/val/images/00000361.jpg": "e1cdfa6c358e5c52237e47502e65b2e65e63570349a16bf4df6cd3b6fb98a2a1",
+    "dataset/val/images/00000362.jpg": "31766e7537422d0e9fbfdaf2251929874f811d14f9bdc7400303a97c537adb4a",
+    "dataset/val/images/00000528.jpg": "9f3b959f78c67ed092643609e861884d55f71d4427713b241667e7a3e8852e65",
+    "dataset/val/images/00000529.jpg": "1bab2ec636373332b74ccf75dd5ee831203b9f5bc44cb120d4fa3cff1ca88540",
+    "dataset/val/images/00000530.jpg": "2383c14e8b0724b434f20a308b903e8d1b3ff1bfd37f66d69de8cc7c30ce0401",
+    "dataset/val/images/00000531.jpg": "c1d2bd64ba338c661b3798c2bfbc727a5fefb00b0db9de8ea0131cbbc7b371d9",
+    "dataset/val/images/00000532.jpg": "d469399469d4bb5e81c6db5f9f2804988088cbf3c715d483739165b96319aa61",
+    "dataset/val/images/00000533.jpg": "68d5e31054bd75cac64548b8d11ce5dd16ab88ea1fb4998400901c362ef96bc6",
+    "dataset/val/images/00000534.jpg": "0757282e0e5d5679622eb949d8a916ee27fc2e0ee74e9b9f508382c99d17171a",
+    "dataset/val/images/00000535.jpg": "908e185f07322643874303bdd7d2efc7c44c1a76af925d93b918a024f1f9529f",
+    "dataset/val/images/00000536.jpg": "dddf0fc63b5f4e7bd20ab7ab2a9ba734f66b7b0c0768c3e286d43ef253930dd6",
+    "dataset/val/images/00000537.jpg": "c6e29600ca6210a975d23680ea748d0c9b75d669d581142623f6498b82879af5",
+    "dataset/val/images/00000538.jpg": "c0a428b371e6e3c37d21f84219ab704322b0c9b2766326b5c76742dc983d45b1",
+    "dataset/val/images/00000704.jpg": "04e11a2370cbb3f867122db770b4f93c9c326b9b6b229c838c77b7cd322b8c12",
+    "dataset/val/images/00000705.jpg": "3c975d2d40dce38a44521df470793e625282f4293373405dde16625c12cc0323",
+    "dataset/val/images/00000706.jpg": "213d66e0d38462fb18405737a143da5c7ae18e3596aa6ba31fe9d3cd2ded1dd8",
+    "dataset/val/images/00000707.jpg": "33757cbf47ab2fb09e84a82eafdcbfbd0fda8c2c1d68357043c01d9ab52a1aa1",
+    "dataset/val/images/00000708.jpg": "b6a8cee221730c75639074f6d80937582f7a8c4521d72e45904b2770280be831",
+    "dataset/val/images/00000709.jpg": "253f3b664d7a643ab743b9f99695b88a04d863c177ab7e7dc3272888a437fbcb",
+    "dataset/val/images/00000710.jpg": "a618202e13176afc23bf72a803c8348db415114f46594eb8fad809dfe465188a",
+    "dataset/val/images/00000711.jpg": "afdf7d2cd1ba71b96d28de388b1eb4c4a0edf74091cd4bcfeecf0f9fd228fd47",
+    "dataset/val/images/00000712.jpg": "9893c8fdaa04f6fb3e3be5bf6e3b64434ca5442334bffd6c7033f74de2364c68",
+    "dataset/val/images/00000713.jpg": "4e312c81d86fbc8c67f7cc0957475ed3273313caf33d6bc0323d250840f6f507",
+    "dataset/val/images/00000714.jpg": "57d6492f349be9e61110bc7396f952be1186799a7c69f4e480d7e9a9c2cb4799",
+    "dataset/val/images/00000825.jpg": "7e245f9f0ec31c1db1ba18709f5926a291a55d29d3e9e21597fe395918ecfb93",
+    "dataset/val/images/00000826.jpg": "5201f47d3d2a4278c7ce46f8ef8b615a66e7ee395789d2be0a4ef02d35d2882f",
+    "dataset/val/images/00000827.jpg": "d413ef833834dc40c63fce10557ada13ae4664760410dc30e0010bad8d717400",
+    "dataset/val/images/00000828.jpg": "0340fa82c8ce8b2bd34ccb227d890e5176375701ed1b0a07c335351873490f2f",
+    "dataset/val/images/00000829.jpg": "17d405d2e96895cbf8671b499696b9d47122fa50aa902ffebfb7d76b381541e4",
+    "dataset/val/images/00000830.jpg": "db5584ba23c39d70b4f9dd98e09ff2cd62afa83b0327b573c59c97766e5b6714",
+    "dataset/val/images/00000831.jpg": "dd634705cdbaa735b604e289f3aa68e3f999f2c39f0b51c265cf4a577e7308b8",
+    "dataset/val/images/00000832.jpg": "e2357ce050bfd132097ceaad018e068ed2648dbaf66a693482e14fe38d632d66",
+    "dataset/val/images/00000833.jpg": "6d0395cd7bcbf9aa4b5ec62ea207f496b234c65480c342ba69869ae95ec2b2e4",
+    "dataset/val/images/00000834.jpg": "0fe9d35132e2de4133000720b5398407be01fe54afb1af2e6be7da8240f3411f",
+    "dataset/val/images/00000835.jpg": "3417240e2ea1a8d4c0331485d89132fa3c90888dd00a1897831e39e95360cbe5",
+    "dataset/val/images/00000968.jpg": "71d7df3e1501e972bf0fcd2abb68806cea5c071541f19f380d2064234b3ab329",
+    "dataset/val/images/00000969.jpg": "4ffc590433eea9b0631ea73aba00f6e5fa1908e5486ce45ceac9a59032734c0f",
+    "dataset/val/images/00000970.jpg": "77fc724103af662bee82e5a9d3da9f61fdc5923d2217852ce431f2ea532295ee",
+    "dataset/val/images/00000971.jpg": "3959af170db847bd365cc4bab8c3439363f6cec5974c275d817ed4e8da3740aa",
+    "dataset/val/images/00000972.jpg": "7e89a1942e0ca1cc750ea88af8d6ce305a4fc754c10204d28b4a42cc6dec575a",
+    "dataset/val/images/00000973.jpg": "09d0be4518e72eb734cbbf8a1fac8e73d5cef2fcdacf32a6915854dc56bdc24b",
+    "dataset/val/images/00000974.jpg": "0556b85b2a908f4dde80ee9f93ca717454e6e02ccf9562ffcbb312cd47caa5ab",
+    "dataset/val/images/00000975.jpg": "36a3807d450e92b1f7ed4031c79f86a829dfc82a3a533fc377fc0e2529af894f",
+    "dataset/val/images/00000976.jpg": "1442212f4226be9eec0b53a545bc1e3924c3663fe5c2f6895b8552ed20f88ea3",
+    "dataset/val/images/00000977.jpg": "202d39f64cad2bb29e7ae2dba61d4b3bb7fa3da12cf70130d54b7cd66ad8031c",
+    "dataset/val/images/00000978.jpg": "29fade31ef21d21c00a1772dd7c2fb19795630be86deca2961e91151ead06975",
+    "dataset/val/images/00001221.jpg": "00781e8242797c425b5a5f9226a73de3d670cc5ab47d6ab504b25f28e05bf8db",
+    "dataset/val/images/00001222.jpg": "65acb96b4135887ba68b1c7fc93d39a46e4684747e85188d80cd5af9cc4d9846",
+    "dataset/val/images/00001223.jpg": "563794593a84a920f445c67b7d26b4e763388606b517ed97bf18a89e5efd32ba",
+    "dataset/val/images/00001224.jpg": "63de59990333fa6868ee1b97ab4a457425c7afdefe210cde9a77392c5bd443aa",
+    "dataset/val/images/00001225.jpg": "35cd412b27e1ea04700f3a65a6c313075d540c1375fe00c6cfd1503f55013066",
+    "dataset/val/images/00001226.jpg": "9ec61dd8cb61ac7c5df51e091d7bd039925140ccf2802a03a92678ba4974e518",
+    "dataset/val/images/00001227.jpg": "e63166d99a8d98546aad5b724b063d8ba7989c333c303db965569c55bd8bc4a3",
+    "dataset/val/images/00001228.jpg": "e6b0a0164e7a5327fd9a843e7a0e6169cc3cc9e76b9b48e4a32673d30ddde5ec",
+    "dataset/val/images/00001229.jpg": "0cd54fb0c32389a464ec421c2ab1d7ba5ff33dcda10dd0b86d77b1413135571c",
+    "dataset/val/images/00001230.jpg": "ef6300daa2f420a3570b44e71f56eaf91954c42ac39a22ef8cfab8e8bc005959",
+    "dataset/val/images/00001231.jpg": "f8476081b92822842e43bbecde2fa34dad837f39122fba1368e16fbeb1a4c778",
+    "dataset/val/images/00001298.jpg": "c30a0d62bac890007277064e894eeabc6f6bd1d30d3e0133cbc843d35d063142",
+    "dataset/val/images/00001299.jpg": "c71460540c44bc8556e1ac758a86b0ebf1eb1043b6f45c835d7048214e673c3c",
+    "dataset/val/images/00001300.jpg": "c28d71040b454ac36a5a1839754edb9402ca74c48c7cb07b841b6ea897b65c37",
+    "dataset/val/images/00001301.jpg": "dd65c3579aec7726e2aef826bb4f356313341f1b90391eeafc317bee0fcc8984",
+    "dataset/val/images/00001302.jpg": "d4a314eeff4d946a4e6abf0a8b815863649d867dfd51408e31e3521e70b7ac2d",
+    "dataset/val/images/00001303.jpg": "039644219aabf696c04f132b66f78c4c8059f955bdefe508b9a2636f4792d37e",
+    "dataset/val/images/00001304.jpg": "8fa9e641c4b84fed8a9cc05871e649b9b2e869b7bd0a266c217ac369177d8931",
+    "dataset/val/images/00001305.jpg": "12e0387a4ef0d1fd90d0850bb532c21034f3fa84ace498b6cbdbef7e37cde69a",
+    "dataset/val/images/00001306.jpg": "ab990645eb753daa62387f73c63f3ce5a5c9fe17f100b596ff58fc427a30a19b",
+    "dataset/val/images/00001307.jpg": "bce37d6ab0c66a606618aa99d75980057df478227924bf4e03a7e9f4835390df",
+    "dataset/val/images/00001308.jpg": "e401c023f6a6c49b9f36a823fe7dcb395b8260e8698e9a9678d220c8f1dcaf2c",
+    "dataset/test/images/00002792.jpg": "165d8bcd4964411ff8f8f9310e4748985e07d992df5f0d3358399b6bc495ea30",
+    "dataset/test/images/00002793.jpg": "164267603334d652fb29481e7f531ce73a6416b48bb7c133aac9196c58e67d82",
+    "dataset/test/images/00002794.jpg": "8b808b3a25b5d46c1bdd0ff1a03d0dfedfdd907019488d7b727d0ac29233eb19",
+    "dataset/test/images/00002795.jpg": "d46c1a5b2000a493f2b5bb0bac765e2527386c12c382d4d7bb248868cb260c25",
+    "dataset/test/images/00002796.jpg": "5bc8d25271db15b7c6be371263c06d6c33c551f8767bd909f6ea875af6d0ddea",
+    "dataset/test/images/00002797.jpg": "828111fe9df3fcf81544f83ee51aaae4e271d63128a155fabfaf9c97d693779f",
+    "dataset/test/images/00002798.jpg": "eb7848496c2280c5a2bd065e13957c300ab6500e9b1874768a3bdbc5dc625fd9",
+    "dataset/test/images/00002799.jpg": "813b62c6131ee82823b381fa84971e4e6b860bd08db3d1738c75b1eccb0c5865",
+    "dataset/test/images/00002800.jpg": "55fcf966d8ba8896327101273b90f4663d899d5ad8b5152e7b8537e501c1c799",
+    "dataset/test/images/00002801.jpg": "07933c3efc9d54ef8ac85ab12a3265e3575fef97b3cf778358467f5e0127ae54",
+    "dataset/test/images/00002802.jpg": "f354bd566337ee69d83c5a5ae4fb8cded1deeb08cdce17e85b606c92d5941777",
+    "dataset/test/images/00002803.jpg": "a5b70caf1b8ff33c9a09c84f611d4b021b8c1a6caf03ca2576a56152d55583ec",
+    "dataset/test/images/00002804.jpg": "063ac583fbe2c86207bce0baa3e0ec467bd3424e8770eeb2d8841b4ab49ce93c",
+    "dataset/test/images/00002805.jpg": "062836f5c26da75e9aa0dc0aa141f2e7ede3879baa19111067f72ca5fe8e2edc",
+    "dataset/test/images/00002806.jpg": "583d29b1d178f626082ff4ee4277954a7e64fa115a05f40e92c2fce681b7be3d",
+    "dataset/test/images/00002807.jpg": "5d7fb5c0bcf868bab2cad8ea21cf947f4722669215cfe4f1b7bf6849cdc6aec5",
+    "dataset/test/images/00002808.jpg": "5aaac34756cdab2a7196d3dd5e88c27c2ec22d0b9732ac3e9d0b54887f5f2850",
+    "dataset/test/images/00002809.jpg": "1b39c49d04d88c18edac0dfe8b2d905e5996c830d6308e4947736b440bddd441",
+    "dataset/test/images/00002810.jpg": "d092be798ac9119278c20c83e7f56bc60d278c3209f81a9139431be3f677331c",
+    "dataset/test/images/00002811.jpg": "218117b82ec2ccbda2c40ff549f18fb48e11f7f1141af2ef0b7039eaf98b80b3",
+    "dataset/test/images/00002812.jpg": "8f3fac6ac436dab7830a21b37574b85a8999fafefb1958a23c72683752a8e450",
+    "dataset/test/images/00002813.jpg": "064a84650b36d0bb45c44b7590b2a20b7f8fb55ef9e656ac1599de9b58e4f352",
+    "dataset/test/images/00002814.jpg": "79132253bb5ae9443c005234059e3e92889af73cdb63892d83f4f7d66d8c5a83",
+    "dataset/test/images/00002815.jpg": "11bcd7998d8e8f849f0ba246fc3e272faeb0582a7f42e62abc697abaf8da300f",
+    "dataset/test/images/00002816.jpg": "2f524ad3e3f7c8a88efb8393387e0e0b18a0d3407e5398f0aed38951baa3d200",
+    "dataset/test/images/00002817.jpg": "3b918d414897fd5fe34e9026ae62e00eb319c609076ae0483ac40e5a57a4e0cf",
+    "dataset/test/images/00002818.jpg": "d871406f0d2eb867c5a75eb8bdfa0df69f4f8b88260dca57f2c06b067b38ca2a",
+    "dataset/test/images/00002819.jpg": "b3d5577b5873c0284d9456bee9378a3338e1ee8980198997a0420a136eb4369e",
+    "dataset/test/images/00002820.jpg": "32d8b5627a81ac99a169c35b94b26f6881cd3877b217d08bed0c9a525e8e41cb",
+    "dataset/test/images/00002821.jpg": "3b9ceaf401f52154bdcfb7e2b3ada31968dbce7215d015569e3e0597c14955bc",
+    "dataset/test/images/00002822.jpg": "6386c2a059ff99a23b99d4babe627c164a599778248f8ed4bfc88a705c0eee53",
+    "dataset/test/images/00002823.jpg": "92f5b2358ebacaaf99317fca368244d5c88f36d2fb6c37a47df3d93260f1b5eb",
+    "dataset/test/images/00002824.jpg": "a49ec94695858906a7043deeefe0be1ac9d5f451dfba9ed99e766a6999d8363d",
+    "dataset/test/images/00002825.jpg": "22f36d33ddf181b8d66dc485a24b7ed88d9b564236f65d3058944df6afb80736",
+    "dataset/test/images/00002826.jpg": "ac35b037200763ad6e5df74527819cb20e5eac9576de6773d1b5123088cbcc32",
+    "dataset/test/images/00002827.jpg": "fd01e88ea3d7688ad09e1f6342a86297f1a073ab9708599604eca8edfb31d4d6",
+    "dataset/test/images/00002828.jpg": "2c13c6b072750d3b81da9270bfe04ed1e0328e32dd48a0b98e6db0d9882055d6",
+    "dataset/test/images/00002829.jpg": "de4d45f5252f7d554d9e9693ef9daab553cebc291cba4169db1368816d068d80",
+    "dataset/test/images/00002830.jpg": "d296705622fb566167db4155e36c9df092dcb3868799afe35f2d3eaab554fb7a",
+    "dataset/test/images/00002831.jpg": "8cc26868ed1f1f8f7837e41eef9c94cb858e33536ae8ba92ef530bda59637b4e",
+    "dataset/test/images/00002832.jpg": "705c14d80f3f9e8b2132a45ba704dfb890e053d1a7cb85a85635fd51ed98929a",
+    "dataset/test/images/00002833.jpg": "588c429baa1cb6e35c64ed29d7c66cf9508b83c60f9062a66bb0c2cac4b7d780",
+    "dataset/test/images/00002834.jpg": "ab00970fbc01d7ee9c2f5a48c880f5a4f614b8544b985347b5ed65dc67511f51",
+    "dataset/test/images/00002835.jpg": "1e14a74ad03434ee6458501aa7524aff8ed9b25cfd20feb45df5c8ae87491f7c",
+    "dataset/test/images/00002836.jpg": "a67da5dc4b7519c6396da8c6f5638ad9b7ee0af743817a0c9b7935c724470fa7",
+    "dataset/test/images/00002837.jpg": "19fa90d7235d000af6898d139024f952db5f0c0537917297fbbb703f5fd75153",
+    "dataset/test/images/00002838.jpg": "a2cbd2e6a45a7589564f37289756f322b1754045c68d9b5208b6bea64cca657e",
+    "dataset/test/images/00002839.jpg": "d2f5bd600e5822ac66c4ea11c52dfdf6ca0509dbb2d3865cbcf5275adb0c1c87",
+    "dataset/test/images/00002840.jpg": "c1c026bd3a5cabf9e1b4498cfc16bce8d1054265b1fec00ce5e23bb1b293a977",
+    "dataset/test/images/00002841.jpg": "a300201c65e90637261eebfa9d46a5ed2e64c326b53f61f7df228cd102ff5086",
+    "dataset/test/images/00002842.jpg": "fce512ac3fa61418e44031a027a981561a42d59a0ed26c92080cee8de2a99513",
+    "dataset/test/images/00002843.jpg": "84773fcb52b3985b0a7425363bb7b86eb7df94c1a9c344cba4f145c5046dfaed",
+    "dataset/test/images/00002844.jpg": "99e20f9d40b4aa5f387425ee39265a36a83f14108e436869d906b5bb46b3340f",
+    "dataset/test/images/00002845.jpg": "c3c4839f21fe2daa9b57a230b17c894c091c02c874e9d7ae36d9d395f578cf46",
+    "dataset/test/images/00002846.jpg": "c8ea2a93cdcfc118c7042cf8ce3cac8e36424993a553fed5e3f14e6dc41e6d47",
+    "dataset/test/images/00002847.jpg": "56776c94356e9fa09ff06653c810e125fd1523cc4f129ce164a8387dce49c7fa",
+    "dataset/test/images/00002848.jpg": "2300eec455f8880a464f4eeffa5d77ec34f9a26e3ff68aad65315ececff7aa80",
+    "dataset/test/images/00002849.jpg": "711627fef34554ea07f44ebd48cce9e2be3644d5a8a0c44564c7efd8a6cafd22",
+    "dataset/test/images/00002850.jpg": "bf5728d46be84028b93802adf55577bec7d2ebab6a3dd9aa168c042ff9872f17",
+    "dataset/test/images/00002851.jpg": "8fbdd0486edb0788af81026bbeeee48e0dd1e9bee631a3c9dc1b4d2b1e1400a6",
+    "dataset/test/images/00002852.jpg": "896e4827701bbe388bc2b6bacba2b72ac8d0c8160c6a54c1b70281609b7e0fad",
+    "dataset/test/images/00002853.jpg": "8c32ed16a6c103616972ca4774295d0d8a35c5bdf684d6be1722c569702a884d",
+    "dataset/test/images/00002854.jpg": "9b57d7c386f3e14d77b1ac795bc81ff7c9d2c20c661dabe66c279894e4175f5b",
+    "dataset/test/images/00002855.jpg": "84c12bcdd5eec548b5bf3f9a0288a941744fa4cddb0254b4f96998d0882c38ce",
+    "dataset/test/images/00002856.jpg": "c7d9ee81fb58f24a48eb47c51907f7eb72577847a7155bbeaa273585d8317245",
+    "dataset/test/images/00002857.jpg": "537e5e1f6a802ac1742fca5f2938e0fd42773db42771eb008d271c2fd3c39879",
+    "dataset/test/images/00002858.jpg": "a443dbdc3751f85d5e00ff87a26b281267c2674142684d625e567450141d4f85",
+    "dataset/test/images/00002859.jpg": "1c315d572257d8b5153814c203d7d34f9e2e7bbf25d9d8747770ccdf91ac568c",
+    "dataset/test/images/00002860.jpg": "56570c2dddc7817059e2c4044c5c2864c90ee678e00b06d828339fda387acb75",
+    "dataset/test/images/00002861.jpg": "f1a7c0c0be62188ad0c2230eba2881045e96f0d5e9d36867008a0e8cc7e20381",
+    "dataset/test/images/00002862.jpg": "fced72470fe411975bcf2fc436d5969fdf6dedfc51c5119810a40eac6b771e16",
+    "dataset/test/images/00002863.jpg": "75fa75a31df5aef280c98c114417a300428f6314a76ac1280c4ce9033f28cc55",
+    "dataset/test/images/00002864.jpg": "a4f10b1eaaec9011f514cfdb6b5f3593c47ae8efd3910741cba28cf62e9ce7e3",
+    "dataset/test/images/00002865.jpg": "db66d9bd35184bf280feb290921db38371c8913e40fd95f439d11061e9c2ff60",
+    "dataset/test/images/00002866.jpg": "6b531015d0714ffd666c5546f621891cd7f020e7251cc5b8a5359b215cc2b0e4",
+    "dataset/test/images/00002867.jpg": "9374fa89de52bca3a47087a76af015eb0dbc360b6c080a7036eace807929f359",
+    "dataset/test/images/00002868.jpg": "f94c5825b8041a112be10b490df7a3e5c0b8c2125c3f80857e1ee7547f94b00a",
+    "dataset/test/images/00002869.jpg": "bcaf0121ae1e1eb255b18c824feba9f51aa1a94ec354b5c6c03538bf54a8d085",
+    "dataset/test/images/00002870.jpg": "c41b880a830bad00d121342c9455afd8c7e5bc2896d322939a666db9c8a4663c",
+    "dataset/test/images/00002871.jpg": "3a778808443b982c3fb5615e3b243f10ad0700bf51b267d5eade5df2798fd5f2",
+    "dataset/test/images/00002872.jpg": "a45090caf69b6e7955fd2206a4feec0cad38b17026c3348419dcf448de1ac94a",
+    "dataset/test/images/00002873.jpg": "6c385b6157b522a5c164656cc5afd391582cf00bceeab15b128c817d9ebd67de",
+    "dataset/test/images/00002874.jpg": "8160d5ab1eaff42bef4756712b960063eb31a79a36462ad976f37219d313772e",
+    "dataset/test/images/00002875.jpg": "e5d0b51bc92fc12642437ab499501ec6f65c2ffc62bfd9db91404401fc76812c",
+    "dataset/test/images/00002876.jpg": "acd5064684db5e5b4d1238af10f6f77189b6393028dd28f3f6bfbe78091709f6",
+    "dataset/test/images/00002877.jpg": "3c8aa4c2d86eb14cf2003951e315a60f03749d4ea5731a3ce52c17c5fa6023d8",
+    "dataset/test/images/00002878.jpg": "2d9a1c04f1b1ff0d6e788adb0b6300629a9422e6cb81e8fa393f031bff1b4aba",
+    "dataset/test/images/00002879.jpg": "48237c4899ec06bc07aa5c2357cf242d2d82382af097d186c37f5a8427e27c44",
+    "dataset/test/images/00002880.jpg": "344e16d297741a1bb23e81763dded6cc70f8530410a303e53aca91c1f9d3c6c1",
+    "dataset/test/images/00002881.jpg": "12b4ae33bfb6893cfc888431b237e7265c2edf1c883751ac916724a549a58e17",
+    "dataset/test/images/00002882.jpg": "adaf8449c8a097c95e58741df881cb7a262c38f33b65b17c7f28dc4b8bf19039",
+    "dataset/test/images/00002883.jpg": "a9128aab20a265d01834986719c89dbc1fcae5e47ac781e3145deaf4e32cb920",
+    "dataset/test/images/00002884.jpg": "6ccac0aa1757243f159931a36453aa51fb4b9de5e157eeb426311b3d6634970a",
+    "dataset/test/images/00002885.jpg": "36533fa0c9197a14fadf0af7d8c61b182538b25bddbe4ebd7a7da863e270edc1",
+    "dataset/test/images/00002886.jpg": "08c7bc498f279f1dc825c53964ec9c788a7613e48c86146fbb30fbfc53d951e7",
+    "dataset/test/images/00002887.jpg": "d82b66403e62c4820dc5ab3e7ef825827689bc5ca1fce1e3f0fdaa3d1acd6387",
+    "dataset/test/images/00002888.jpg": "c4294575da931f21237ce496378fe792db3b9ed748c42971775736b7e706f35c",
+    "dataset/test/images/00002889.jpg": "0dcba8c7ded02969d2db9cbb2ff42aa11a5c9dd56834eb4f22a2af751c5ff43f",
+    "dataset/test/images/00002890.jpg": "2d7d410ecbf555551f3fb694263723caeec3666b0be7d974d36b350bbee07967",
+    "dataset/test/images/00002891.jpg": "2311390a52fbad0e0d4036c1bab04b896a172b43c5595829b36b4ff671fdd467",
+    "dataset/test/images/00002892.jpg": "6402b434c4c79b16fe5f727d9e1bade5299e3f500758953b53016e50f56a391f",
+    "dataset/test/images/00002893.jpg": "dd038ba6e206d9af4c59ca9e242e570fca1a807da5ed36feff74f7682a257e60",
+    "dataset/test/images/00002894.jpg": "1c043393724453c15e2c9f78899fe16d77e5b53ae85815675e1fc7cff41ace1a",
+    "dataset/test/images/00002895.jpg": "95ac7c8773914805dff3d5962f7127334ad2f65345e2d99999d70adc57e652e9",
+    "dataset/test/images/00002896.jpg": "b30e9cd00783fe500bf6153aa9db0de672688449c2359dec6fa625e7ac68de62",
+    "dataset/test/images/00002897.jpg": "10ffefc1104c98a56ad2cd388443b8b62842eb52565a3b7ca8f61f31a1cc5a25",
+    "dataset/test/images/00002898.jpg": "e531eb58ac0af1e038a22cdb1788c788e58c296f828102be3fcfb3e2b129fe10",
+    "dataset/test/images/00002899.jpg": "7eccac1a447e1b8ca043775b097ffe45b338eba493c5844052903889b6abb1da",
+    "dataset/test/images/00002900.jpg": "9b55b19890aed554487462f569d0d275f5e77f2c832cb622a96a33571c202274",
+    "dataset/test/images/00002901.jpg": "713ae3b3a971b0c3434c86cbbb3f3a083c9a0afe3b02c9f0cdb3365a509893f0",
+    "dataset/test/images/00002902.jpg": "dca153417d13d2912a11d94fd83c488b013818b07556170415f9f8163ab65231",
+    "dataset/test/images/00002903.jpg": "bb2c29411c8546df28f49e12f436192bd1f656d88d72a261d60490ef6d00acaf",
+    "dataset/test/images/00002904.jpg": "0371f4104e68754d17f45745df5c793ba8f99aae00f803a9ed706d7eb9cd3da0",
+    "dataset/test/images/00002905.jpg": "d01f7bf4cda570399adb91e1e59d2c52afac9c2cbfef3f6dd1d9d5dc8033922f",
+    "dataset/test/images/00002906.jpg": "4a12c3f2742d835090fc33f80f15a47ce85a6ce1870956e8cabd8a70c2933d49",
+    "dataset/test/images/00002907.jpg": "0cc98b0027704b4ca1dbe7d9dfcae2aa0e197bd45fa617cd34f4c61262ee025e",
+    "dataset/test/images/00002908.jpg": "3255891bd1780aae0320bb8943d60fe579bb99c179a21b23636d734895b0c2fa",
+    "dataset/test/images/00002909.jpg": "745bf1677b84022d59a120320c6aea42dc26d16ce0d4505886669535573a3ee0",
+    "dataset/test/images/00002910.jpg": "f994555301897999155c6be9c7ba27831612379a99ef1ca3fb7be46431f2c4dc",
+    "dataset/test/images/00002911.jpg": "197ae06a5176e02f97969eabd57389f6fd972b39ef9f25a9ab134b32e881ec79"
+  },
+  "frames": [
+    {
+      "image": "dataset/val/images/00000000.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000000-00",
+          "cls": "lookalike",
+          "box": [
+            290.0,
+            195.0,
+            325.0,
+            232.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000001.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000001-00",
+          "cls": "lookalike",
+          "box": [
+            59.0,
+            109.0,
+            338.0,
+            390.0
+          ]
+        },
+        {
+          "item_id": "val-00000001-01",
+          "cls": "lookalike",
+          "box": [
+            352.0,
+            39.0,
+            601.0,
+            291.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000002.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000002-00",
+          "cls": "lookalike",
+          "box": [
+            61.0,
+            225.0,
+            188.0,
+            331.0
+          ]
+        },
+        {
+          "item_id": "val-00000002-01",
+          "cls": "lookalike",
+          "box": [
+            186.0,
+            222.0,
+            285.0,
+            319.0
+          ]
+        },
+        {
+          "item_id": "val-00000002-02",
+          "cls": "lookalike",
+          "box": [
+            337.0,
+            222.0,
+            437.0,
+            324.0
+          ]
+        },
+        {
+          "item_id": "val-00000002-03",
+          "cls": "lookalike",
+          "box": [
+            348.0,
+            117.0,
+            479.0,
+            221.0
+          ]
+        },
+        {
+          "item_id": "val-00000002-04",
+          "cls": "lookalike",
+          "box": [
+            437.0,
+            218.0,
+            539.0,
+            318.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000003.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000003-00",
+          "cls": "lookalike",
+          "box": [
+            91.0,
+            36.0,
+            272.0,
+            198.0
+          ]
+        },
+        {
+          "item_id": "val-00000003-01",
+          "cls": "lookalike",
+          "box": [
+            338.0,
+            34.0,
+            530.0,
+            207.0
+          ]
+        },
+        {
+          "item_id": "val-00000003-02",
+          "cls": "lookalike",
+          "box": [
+            81.0,
+            229.0,
+            299.0,
+            460.0
+          ]
+        },
+        {
+          "item_id": "val-00000003-03",
+          "cls": "lookalike",
+          "box": [
+            329.0,
+            250.0,
+            549.0,
+            443.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000004.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000004-00",
+          "cls": "lookalike",
+          "box": [
+            220.0,
+            140.0,
+            399.0,
+            314.0
+          ]
+        },
+        {
+          "item_id": "val-00000004-01",
+          "cls": "lookalike",
+          "box": [
+            378.0,
+            185.0,
+            568.0,
+            384.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000005.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000005-00",
+          "cls": "lookalike",
+          "box": [
+            331.0,
+            361.0,
+            373.0,
+            414.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000006.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000006-00",
+          "cls": "lookalike",
+          "box": [
+            199.0,
+            58.0,
+            410.0,
+            297.0
+          ]
+        },
+        {
+          "item_id": "val-00000006-01",
+          "cls": "lookalike",
+          "box": [
+            362.0,
+            218.0,
+            554.0,
+            447.0
+          ]
+        },
+        {
+          "item_id": "val-00000006-02",
+          "cls": "lookalike",
+          "box": [
+            45.0,
+            314.0,
+            278.0,
+            571.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000007.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000007-00",
+          "cls": "lookalike",
+          "box": [
+            99.0,
+            177.0,
+            197.0,
+            293.0
+          ]
+        },
+        {
+          "item_id": "val-00000007-01",
+          "cls": "lookalike",
+          "box": [
+            195.0,
+            80.0,
+            293.0,
+            194.0
+          ]
+        },
+        {
+          "item_id": "val-00000007-02",
+          "cls": "lookalike",
+          "box": [
+            312.0,
+            74.0,
+            409.0,
+            190.0
+          ]
+        },
+        {
+          "item_id": "val-00000007-03",
+          "cls": "lookalike",
+          "box": [
+            240.0,
+            256.0,
+            362.0,
+            381.0
+          ]
+        },
+        {
+          "item_id": "val-00000007-04",
+          "cls": "lookalike",
+          "box": [
+            405.0,
+            194.0,
+            504.0,
+            309.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000008.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000008-00",
+          "cls": "lookalike",
+          "box": [
+            231.0,
+            261.0,
+            328.0,
+            381.0
+          ]
+        },
+        {
+          "item_id": "val-00000008-01",
+          "cls": "lookalike",
+          "box": [
+            249.0,
+            114.0,
+            394.0,
+            261.0
+          ]
+        },
+        {
+          "item_id": "val-00000008-02",
+          "cls": "lookalike",
+          "box": [
+            354.0,
+            173.0,
+            474.0,
+            291.0
+          ]
+        },
+        {
+          "item_id": "val-00000008-03",
+          "cls": "lookalike",
+          "box": [
+            367.0,
+            57.0,
+            489.0,
+            159.0
+          ]
+        },
+        {
+          "item_id": "val-00000008-04",
+          "cls": "lookalike",
+          "box": [
+            61.0,
+            0.0,
+            222.0,
+            128.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000009.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000009-00",
+          "cls": "lookalike",
+          "box": [
+            547.0,
+            164.0,
+            580.0,
+            196.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000010.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000010-00",
+          "cls": "lookalike",
+          "box": [
+            266.0,
+            225.0,
+            289.0,
+            251.0
+          ]
+        },
+        {
+          "item_id": "val-00000010-01",
+          "cls": "lookalike",
+          "box": [
+            236.0,
+            197.0,
+            256.0,
+            224.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000231.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000231-00",
+          "cls": "lookalike",
+          "box": [
+            238.0,
+            284.0,
+            279.0,
+            338.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000232.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000232-00",
+          "cls": "lookalike",
+          "box": [
+            214.0,
+            236.0,
+            292.0,
+            325.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000233.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000233-00",
+          "cls": "lookalike",
+          "box": [
+            194.0,
+            234.0,
+            275.0,
+            327.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000234.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000234-00",
+          "cls": "lookalike",
+          "box": [
+            225.0,
+            226.0,
+            293.0,
+            304.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000235.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000235-00",
+          "cls": "lookalike",
+          "box": [
+            184.0,
+            246.0,
+            256.0,
+            337.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000236.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000236-00",
+          "cls": "lookalike",
+          "box": [
+            148.0,
+            258.0,
+            192.0,
+            307.0
+          ]
+        },
+        {
+          "item_id": "val-00000236-01",
+          "cls": "lookalike",
+          "box": [
+            259.0,
+            240.0,
+            307.0,
+            290.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000237.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000237-00",
+          "cls": "lookalike",
+          "box": [
+            190.0,
+            213.0,
+            227.0,
+            252.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000238.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000238-00",
+          "cls": "lookalike",
+          "box": [
+            206.0,
+            244.0,
+            259.0,
+            312.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000239.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000239-00",
+          "cls": "lookalike",
+          "box": [
+            206.0,
+            156.0,
+            249.0,
+            213.0
+          ]
+        },
+        {
+          "item_id": "val-00000239-01",
+          "cls": "lookalike",
+          "box": [
+            291.0,
+            277.0,
+            355.0,
+            345.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000240.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000240-00",
+          "cls": "lookalike",
+          "box": [
+            132.0,
+            287.0,
+            203.0,
+            356.0
+          ]
+        },
+        {
+          "item_id": "val-00000240-01",
+          "cls": "lookalike",
+          "box": [
+            300.0,
+            266.0,
+            358.0,
+            330.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000241.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000241-00",
+          "cls": "lookalike",
+          "box": [
+            223.0,
+            271.0,
+            293.0,
+            342.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000352.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000352-00",
+          "cls": "lookalike",
+          "box": [
+            21.0,
+            175.0,
+            272.0,
+            272.0
+          ]
+        },
+        {
+          "item_id": "val-00000352-01",
+          "cls": "lookalike",
+          "box": [
+            322.0,
+            177.0,
+            612.0,
+            311.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000353.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000353-00",
+          "cls": "lookalike",
+          "box": [
+            89.0,
+            272.0,
+            211.0,
+            335.0
+          ]
+        },
+        {
+          "item_id": "val-00000353-01",
+          "cls": "lookalike",
+          "box": [
+            27.0,
+            141.0,
+            215.0,
+            274.0
+          ]
+        },
+        {
+          "item_id": "val-00000353-02",
+          "cls": "lookalike",
+          "box": [
+            282.0,
+            241.0,
+            459.0,
+            336.0
+          ]
+        },
+        {
+          "item_id": "val-00000353-03",
+          "cls": "lookalike",
+          "box": [
+            291.0,
+            205.0,
+            438.0,
+            247.0
+          ]
+        },
+        {
+          "item_id": "val-00000353-04",
+          "cls": "lookalike",
+          "box": [
+            262.0,
+            70.0,
+            441.0,
+            164.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000354.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000354-00",
+          "cls": "lookalike",
+          "box": [
+            88.0,
+            102.0,
+            581.0,
+            364.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000355.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000355-00",
+          "cls": "lookalike",
+          "box": [
+            18.0,
+            87.0,
+            274.0,
+            248.0
+          ]
+        },
+        {
+          "item_id": "val-00000355-01",
+          "cls": "lookalike",
+          "box": [
+            255.0,
+            83.0,
+            566.0,
+            275.0
+          ]
+        },
+        {
+          "item_id": "val-00000355-02",
+          "cls": "lookalike",
+          "box": [
+            199.0,
+            165.0,
+            534.0,
+            359.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000356.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000356-00",
+          "cls": "lookalike",
+          "box": [
+            250.0,
+            143.0,
+            412.0,
+            195.0
+          ]
+        },
+        {
+          "item_id": "val-00000356-01",
+          "cls": "lookalike",
+          "box": [
+            247.0,
+            227.0,
+            421.0,
+            292.0
+          ]
+        },
+        {
+          "item_id": "val-00000356-02",
+          "cls": "lookalike",
+          "box": [
+            256.0,
+            324.0,
+            412.0,
+            381.0
+          ]
+        },
+        {
+          "item_id": "val-00000356-03",
+          "cls": "lookalike",
+          "box": [
+            246.0,
+            412.0,
+            423.0,
+            473.0
+          ]
+        },
+        {
+          "item_id": "val-00000356-04",
+          "cls": "lookalike",
+          "box": [
+            251.0,
+            502.0,
+            417.0,
+            547.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000357.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000357-00",
+          "cls": "lookalike",
+          "box": [
+            34.0,
+            79.0,
+            613.0,
+            354.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000358.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000358-00",
+          "cls": "lookalike",
+          "box": [
+            99.0,
+            149.0,
+            379.0,
+            307.0
+          ]
+        },
+        {
+          "item_id": "val-00000358-01",
+          "cls": "lookalike",
+          "box": [
+            361.0,
+            71.0,
+            640.0,
+            233.0
+          ]
+        },
+        {
+          "item_id": "val-00000358-02",
+          "cls": "lookalike",
+          "box": [
+            0.0,
+            51.0,
+            299.0,
+            216.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000359.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000359-00",
+          "cls": "lookalike",
+          "box": [
+            18.0,
+            91.0,
+            580.0,
+            355.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000360.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000360-00",
+          "cls": "lookalike",
+          "box": [
+            141.0,
+            128.0,
+            421.0,
+            264.0
+          ]
+        },
+        {
+          "item_id": "val-00000360-01",
+          "cls": "lookalike",
+          "box": [
+            273.0,
+            68.0,
+            513.0,
+            182.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000361.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000361-00",
+          "cls": "lookalike",
+          "box": [
+            143.0,
+            374.0,
+            501.0,
+            549.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000362.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000362-00",
+          "cls": "lookalike",
+          "box": [
+            117.0,
+            295.0,
+            508.0,
+            590.0
+          ]
+        },
+        {
+          "item_id": "val-00000362-01",
+          "cls": "lookalike",
+          "box": [
+            447.0,
+            284.0,
+            544.0,
+            356.0
+          ]
+        },
+        {
+          "item_id": "val-00000362-02",
+          "cls": "lookalike",
+          "box": [
+            383.0,
+            163.0,
+            569.0,
+            304.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000528.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000528-00",
+          "cls": "lookalike",
+          "box": [
+            99.0,
+            131.0,
+            439.0,
+            229.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000529.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000529-00",
+          "cls": "lookalike",
+          "box": [
+            35.0,
+            206.0,
+            192.0,
+            284.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000530.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000530-00",
+          "cls": "lookalike",
+          "box": [
+            270.0,
+            178.0,
+            594.0,
+            291.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000531.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000531-00",
+          "cls": "lookalike",
+          "box": [
+            412.0,
+            120.0,
+            624.0,
+            207.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000532.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000532-00",
+          "cls": "lookalike",
+          "box": [
+            234.0,
+            124.0,
+            313.0,
+            170.0
+          ]
+        },
+        {
+          "item_id": "val-00000532-01",
+          "cls": "lookalike",
+          "box": [
+            333.0,
+            98.0,
+            419.0,
+            164.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000533.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000533-00",
+          "cls": "lookalike",
+          "box": [
+            401.0,
+            137.0,
+            522.0,
+            197.0
+          ]
+        },
+        {
+          "item_id": "val-00000533-01",
+          "cls": "lookalike",
+          "box": [
+            234.0,
+            120.0,
+            393.0,
+            199.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000534.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000534-00",
+          "cls": "lookalike",
+          "box": [
+            273.0,
+            163.0,
+            381.0,
+            252.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000535.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000535-00",
+          "cls": "lookalike",
+          "box": [
+            131.0,
+            79.0,
+            450.0,
+            219.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000536.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000536-00",
+          "cls": "lookalike",
+          "box": [
+            57.0,
+            68.0,
+            592.0,
+            292.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000537.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000537-00",
+          "cls": "lookalike",
+          "box": [
+            206.0,
+            220.0,
+            356.0,
+            281.0
+          ]
+        },
+        {
+          "item_id": "val-00000537-01",
+          "cls": "lookalike",
+          "box": [
+            87.0,
+            204.0,
+            215.0,
+            265.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000538.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000538-00",
+          "cls": "lookalike",
+          "box": [
+            349.0,
+            233.0,
+            506.0,
+            312.0
+          ]
+        },
+        {
+          "item_id": "val-00000538-01",
+          "cls": "lookalike",
+          "box": [
+            224.0,
+            164.0,
+            346.0,
+            247.0
+          ]
+        },
+        {
+          "item_id": "val-00000538-02",
+          "cls": "lookalike",
+          "box": [
+            38.0,
+            206.0,
+            202.0,
+            258.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000704.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000704-00",
+          "cls": "lookalike",
+          "box": [
+            321.0,
+            107.0,
+            565.0,
+            193.0
+          ]
+        },
+        {
+          "item_id": "val-00000704-01",
+          "cls": "lookalike",
+          "box": [
+            20.0,
+            181.0,
+            266.0,
+            291.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000705.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000705-00",
+          "cls": "lookalike",
+          "box": [
+            255.0,
+            207.0,
+            492.0,
+            281.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000706.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000706-00",
+          "cls": "lookalike",
+          "box": [
+            187.0,
+            209.0,
+            400.0,
+            293.0
+          ]
+        },
+        {
+          "item_id": "val-00000706-01",
+          "cls": "lookalike",
+          "box": [
+            386.0,
+            156.0,
+            620.0,
+            245.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000707.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000707-00",
+          "cls": "lookalike",
+          "box": [
+            360.0,
+            163.0,
+            636.0,
+            356.0
+          ]
+        },
+        {
+          "item_id": "val-00000707-01",
+          "cls": "lookalike",
+          "box": [
+            21.0,
+            87.0,
+            264.0,
+            252.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000708.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000708-00",
+          "cls": "lookalike",
+          "box": [
+            254.0,
+            194.0,
+            485.0,
+            286.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000709.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000709-00",
+          "cls": "lookalike",
+          "box": [
+            223.0,
+            130.0,
+            444.0,
+            269.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000710.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000710-00",
+          "cls": "lookalike",
+          "box": [
+            98.0,
+            147.0,
+            388.0,
+            327.0
+          ]
+        },
+        {
+          "item_id": "val-00000710-01",
+          "cls": "lookalike",
+          "box": [
+            60.0,
+            58.0,
+            293.0,
+            209.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000711.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000711-00",
+          "cls": "lookalike",
+          "box": [
+            337.0,
+            97.0,
+            531.0,
+            232.0
+          ]
+        },
+        {
+          "item_id": "val-00000711-01",
+          "cls": "lookalike",
+          "box": [
+            233.0,
+            159.0,
+            412.0,
+            278.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000712.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000712-00",
+          "cls": "lookalike",
+          "box": [
+            171.0,
+            123.0,
+            373.0,
+            286.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000713.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000713-00",
+          "cls": "lookalike",
+          "box": [
+            332.0,
+            163.0,
+            498.0,
+            343.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000714.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000714-00",
+          "cls": "lookalike",
+          "box": [
+            108.0,
+            116.0,
+            289.0,
+            205.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000825.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000825-00",
+          "cls": "lookalike",
+          "box": [
+            8.0,
+            194.0,
+            68.0,
+            243.0
+          ]
+        },
+        {
+          "item_id": "val-00000825-01",
+          "cls": "lookalike",
+          "box": [
+            108.0,
+            256.0,
+            173.0,
+            330.0
+          ]
+        },
+        {
+          "item_id": "val-00000825-02",
+          "cls": "lookalike",
+          "box": [
+            261.0,
+            181.0,
+            310.0,
+            228.0
+          ]
+        },
+        {
+          "item_id": "val-00000825-03",
+          "cls": "lookalike",
+          "box": [
+            356.0,
+            216.0,
+            408.0,
+            272.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000826.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000826-00",
+          "cls": "lookalike",
+          "box": [
+            264.0,
+            92.0,
+            359.0,
+            212.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000827.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000827-00",
+          "cls": "lookalike",
+          "box": [
+            310.0,
+            149.0,
+            412.0,
+            251.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000828.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000828-00",
+          "cls": "lookalike",
+          "box": [
+            225.0,
+            113.0,
+            314.0,
+            217.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000829.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000829-00",
+          "cls": "lookalike",
+          "box": [
+            244.0,
+            137.0,
+            337.0,
+            220.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000830.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000830-00",
+          "cls": "lookalike",
+          "box": [
+            171.0,
+            104.0,
+            263.0,
+            203.0
+          ]
+        },
+        {
+          "item_id": "val-00000830-01",
+          "cls": "lookalike",
+          "box": [
+            263.0,
+            103.0,
+            344.0,
+            192.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000831.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000831-00",
+          "cls": "lookalike",
+          "box": [
+            172.0,
+            82.0,
+            269.0,
+            198.0
+          ]
+        },
+        {
+          "item_id": "val-00000831-01",
+          "cls": "lookalike",
+          "box": [
+            268.0,
+            82.0,
+            348.0,
+            180.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000832.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000832-00",
+          "cls": "lookalike",
+          "box": [
+            269.0,
+            130.0,
+            361.0,
+            234.0
+          ]
+        },
+        {
+          "item_id": "val-00000832-01",
+          "cls": "lookalike",
+          "box": [
+            176.0,
+            139.0,
+            281.0,
+            248.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000833.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000833-00",
+          "cls": "lookalike",
+          "box": [
+            217.0,
+            117.0,
+            319.0,
+            218.0
+          ]
+        },
+        {
+          "item_id": "val-00000833-01",
+          "cls": "lookalike",
+          "box": [
+            319.0,
+            108.0,
+            411.0,
+            199.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000834.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000834-00",
+          "cls": "lookalike",
+          "box": [
+            231.0,
+            89.0,
+            321.0,
+            206.0
+          ]
+        },
+        {
+          "item_id": "val-00000834-01",
+          "cls": "lookalike",
+          "box": [
+            314.0,
+            99.0,
+            397.0,
+            200.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000835.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000835-00",
+          "cls": "lookalike",
+          "box": [
+            205.0,
+            156.0,
+            293.0,
+            236.0
+          ]
+        },
+        {
+          "item_id": "val-00000835-01",
+          "cls": "lookalike",
+          "box": [
+            370.0,
+            187.0,
+            443.0,
+            258.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000968.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000968-00",
+          "cls": "loose_battery",
+          "box": [
+            227.0,
+            147.0,
+            557.0,
+            441.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000969.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000969-00",
+          "cls": "loose_battery",
+          "box": [
+            194.0,
+            71.0,
+            468.0,
+            296.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000970.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000970-00",
+          "cls": "loose_battery",
+          "box": [
+            108.0,
+            210.0,
+            320.0,
+            359.0
+          ]
+        },
+        {
+          "item_id": "val-00000970-01",
+          "cls": "loose_battery",
+          "box": [
+            533.0,
+            166.0,
+            584.0,
+            358.0
+          ]
+        },
+        {
+          "item_id": "val-00000970-02",
+          "cls": "loose_battery",
+          "box": [
+            366.0,
+            135.0,
+            437.0,
+            358.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000971.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000971-00",
+          "cls": "loose_battery",
+          "box": [
+            308.0,
+            312.0,
+            590.0,
+            458.0
+          ]
+        },
+        {
+          "item_id": "val-00000971-01",
+          "cls": "loose_battery",
+          "box": [
+            25.0,
+            130.0,
+            213.0,
+            364.0
+          ]
+        },
+        {
+          "item_id": "val-00000971-02",
+          "cls": "loose_battery",
+          "box": [
+            290.0,
+            0.0,
+            559.0,
+            183.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000972.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000972-00",
+          "cls": "loose_battery",
+          "box": [
+            474.0,
+            222.0,
+            605.0,
+            403.0
+          ]
+        },
+        {
+          "item_id": "val-00000972-01",
+          "cls": "loose_battery",
+          "box": [
+            399.0,
+            36.0,
+            557.0,
+            196.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000973.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000973-00",
+          "cls": "loose_battery",
+          "box": [
+            234.0,
+            107.0,
+            377.0,
+            430.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000974.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000974-00",
+          "cls": "loose_battery",
+          "box": [
+            235.0,
+            233.0,
+            537.0,
+            403.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000975.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000975-00",
+          "cls": "loose_battery",
+          "box": [
+            238.0,
+            204.0,
+            417.0,
+            396.0
+          ]
+        },
+        {
+          "item_id": "val-00000975-01",
+          "cls": "loose_battery",
+          "box": [
+            300.0,
+            170.0,
+            483.0,
+            355.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000976.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000976-00",
+          "cls": "loose_battery",
+          "box": [
+            269.0,
+            191.0,
+            417.0,
+            286.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000977.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000977-00",
+          "cls": "loose_battery",
+          "box": [
+            296.0,
+            126.0,
+            422.0,
+            410.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00000978.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00000978-00",
+          "cls": "loose_battery",
+          "box": [
+            302.0,
+            252.0,
+            493.0,
+            343.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00001221.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00001221-00",
+          "cls": "loose_battery",
+          "box": [
+            229.0,
+            187.0,
+            344.0,
+            372.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00001222.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00001222-00",
+          "cls": "loose_battery",
+          "box": [
+            221.0,
+            242.0,
+            389.0,
+            376.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00001223.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00001223-00",
+          "cls": "loose_battery",
+          "box": [
+            215.0,
+            255.0,
+            329.0,
+            432.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00001224.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00001224-00",
+          "cls": "loose_battery",
+          "box": [
+            236.0,
+            301.0,
+            412.0,
+            453.0
+          ]
+        },
+        {
+          "item_id": "val-00001224-01",
+          "cls": "loose_battery",
+          "box": [
+            100.0,
+            185.0,
+            225.0,
+            237.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00001225.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00001225-00",
+          "cls": "loose_battery",
+          "box": [
+            172.0,
+            99.0,
+            335.0,
+            285.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00001226.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00001226-00",
+          "cls": "loose_battery",
+          "box": [
+            136.0,
+            169.0,
+            284.0,
+            362.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00001227.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00001227-00",
+          "cls": "loose_battery",
+          "box": [
+            215.0,
+            224.0,
+            336.0,
+            404.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00001228.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00001228-00",
+          "cls": "loose_battery",
+          "box": [
+            172.0,
+            279.0,
+            309.0,
+            337.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00001229.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00001229-00",
+          "cls": "loose_battery",
+          "box": [
+            111.0,
+            229.0,
+            330.0,
+            319.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00001230.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00001230-00",
+          "cls": "loose_battery",
+          "box": [
+            193.0,
+            314.0,
+            388.0,
+            433.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00001231.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00001231-00",
+          "cls": "loose_battery",
+          "box": [
+            153.0,
+            252.0,
+            305.0,
+            440.0
+          ]
+        },
+        {
+          "item_id": "val-00001231-01",
+          "cls": "loose_battery",
+          "box": [
+            156.0,
+            114.0,
+            348.0,
+            240.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00001298.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00001298-00",
+          "cls": "loose_battery",
+          "box": [
+            236.0,
+            207.0,
+            359.0,
+            387.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00001299.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00001299-00",
+          "cls": "loose_battery",
+          "box": [
+            216.0,
+            241.0,
+            369.0,
+            317.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00001300.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00001300-00",
+          "cls": "loose_battery",
+          "box": [
+            237.0,
+            163.0,
+            360.0,
+            358.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00001301.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00001301-00",
+          "cls": "loose_battery",
+          "box": [
+            168.0,
+            240.0,
+            356.0,
+            367.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00001302.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00001302-00",
+          "cls": "loose_battery",
+          "box": [
+            181.0,
+            209.0,
+            339.0,
+            351.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00001303.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00001303-00",
+          "cls": "loose_battery",
+          "box": [
+            125.0,
+            257.0,
+            323.0,
+            394.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00001304.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00001304-00",
+          "cls": "loose_battery",
+          "box": [
+            225.0,
+            173.0,
+            315.0,
+            396.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00001305.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00001305-00",
+          "cls": "loose_battery",
+          "box": [
+            149.0,
+            161.0,
+            314.0,
+            371.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00001306.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00001306-00",
+          "cls": "loose_battery",
+          "box": [
+            131.0,
+            232.0,
+            351.0,
+            298.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00001307.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00001307-00",
+          "cls": "loose_battery",
+          "box": [
+            148.0,
+            208.0,
+            302.0,
+            288.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/val/images/00001308.jpg",
+      "session": "public_val",
+      "items": [
+        {
+          "item_id": "val-00001308-00",
+          "cls": "loose_battery",
+          "box": [
+            209.0,
+            283.0,
+            406.0,
+            446.0
+          ]
+        },
+        {
+          "item_id": "val-00001308-01",
+          "cls": "loose_battery",
+          "box": [
+            170.0,
+            80.0,
+            252.0,
+            266.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002792.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002792-00",
+          "cls": "lookalike",
+          "box": [
+            200.0,
+            151.0,
+            276.0,
+            226.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002793.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002793-00",
+          "cls": "lookalike",
+          "box": [
+            278.0,
+            92.0,
+            352.0,
+            167.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002794.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002794-00",
+          "cls": "lookalike",
+          "box": [
+            288.0,
+            143.0,
+            346.0,
+            201.0
+          ]
+        },
+        {
+          "item_id": "test-00002794-01",
+          "cls": "lookalike",
+          "box": [
+            275.0,
+            68.0,
+            330.0,
+            125.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002795.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002795-00",
+          "cls": "lookalike",
+          "box": [
+            261.0,
+            107.0,
+            324.0,
+            170.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002796.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002796-00",
+          "cls": "lookalike",
+          "box": [
+            224.0,
+            225.0,
+            275.0,
+            285.0
+          ]
+        },
+        {
+          "item_id": "test-00002796-01",
+          "cls": "lookalike",
+          "box": [
+            310.0,
+            225.0,
+            361.0,
+            286.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002797.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002797-00",
+          "cls": "lookalike",
+          "box": [
+            225.0,
+            221.0,
+            312.0,
+            298.0
+          ]
+        },
+        {
+          "item_id": "test-00002797-01",
+          "cls": "lookalike",
+          "box": [
+            252.0,
+            382.0,
+            343.0,
+            466.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002798.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002798-00",
+          "cls": "lookalike",
+          "box": [
+            305.0,
+            282.0,
+            372.0,
+            350.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002799.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002799-00",
+          "cls": "lookalike",
+          "box": [
+            299.0,
+            166.0,
+            382.0,
+            253.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002800.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002800-00",
+          "cls": "lookalike",
+          "box": [
+            384.0,
+            335.0,
+            462.0,
+            416.0
+          ]
+        },
+        {
+          "item_id": "test-00002800-01",
+          "cls": "lookalike",
+          "box": [
+            295.0,
+            196.0,
+            384.0,
+            279.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002801.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002801-00",
+          "cls": "lookalike",
+          "box": [
+            316.0,
+            281.0,
+            417.0,
+            376.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002802.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002802-00",
+          "cls": "lookalike",
+          "box": [
+            189.0,
+            370.0,
+            256.0,
+            440.0
+          ]
+        },
+        {
+          "item_id": "test-00002802-01",
+          "cls": "lookalike",
+          "box": [
+            306.0,
+            206.0,
+            378.0,
+            281.0
+          ]
+        },
+        {
+          "item_id": "test-00002802-02",
+          "cls": "lookalike",
+          "box": [
+            430.0,
+            368.0,
+            508.0,
+            444.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002803.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002803-00",
+          "cls": "lookalike",
+          "box": [
+            278.0,
+            294.0,
+            375.0,
+            392.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002804.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002804-00",
+          "cls": "lookalike",
+          "box": [
+            169.0,
+            290.0,
+            265.0,
+            378.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002805.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002805-00",
+          "cls": "lookalike",
+          "box": [
+            141.0,
+            236.0,
+            227.0,
+            306.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002806.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002806-00",
+          "cls": "lookalike",
+          "box": [
+            246.0,
+            380.0,
+            326.0,
+            452.0
+          ]
+        },
+        {
+          "item_id": "test-00002806-01",
+          "cls": "lookalike",
+          "box": [
+            233.0,
+            156.0,
+            315.0,
+            232.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002807.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002807-00",
+          "cls": "lookalike",
+          "box": [
+            293.0,
+            287.0,
+            383.0,
+            367.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002808.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002808-00",
+          "cls": "lookalike",
+          "box": [
+            239.0,
+            374.0,
+            330.0,
+            458.0
+          ]
+        },
+        {
+          "item_id": "test-00002808-01",
+          "cls": "lookalike",
+          "box": [
+            212.0,
+            220.0,
+            302.0,
+            299.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002809.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002809-00",
+          "cls": "lookalike",
+          "box": [
+            252.0,
+            290.0,
+            330.0,
+            360.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002810.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002810-00",
+          "cls": "lookalike",
+          "box": [
+            154.0,
+            462.0,
+            231.0,
+            531.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002811.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002811-00",
+          "cls": "lookalike",
+          "box": [
+            255.0,
+            295.0,
+            347.0,
+            375.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002812.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002812-00",
+          "cls": "lookalike",
+          "box": [
+            267.0,
+            288.0,
+            352.0,
+            366.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002813.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002813-00",
+          "cls": "lookalike",
+          "box": [
+            250.0,
+            282.0,
+            337.0,
+            359.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002814.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002814-00",
+          "cls": "lookalike",
+          "box": [
+            168.0,
+            446.0,
+            257.0,
+            531.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002815.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002815-00",
+          "cls": "lookalike",
+          "box": [
+            151.0,
+            165.0,
+            256.0,
+            261.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002816.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002816-00",
+          "cls": "lookalike",
+          "box": [
+            270.0,
+            403.0,
+            364.0,
+            490.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002817.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002817-00",
+          "cls": "lookalike",
+          "box": [
+            226.0,
+            140.0,
+            313.0,
+            224.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002818.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002818-00",
+          "cls": "lookalike",
+          "box": [
+            268.0,
+            257.0,
+            350.0,
+            338.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002819.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002819-00",
+          "cls": "lookalike",
+          "box": [
+            185.0,
+            298.0,
+            270.0,
+            379.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002820.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002820-00",
+          "cls": "lookalike",
+          "box": [
+            368.0,
+            377.0,
+            434.0,
+            451.0
+          ]
+        },
+        {
+          "item_id": "test-00002820-01",
+          "cls": "lookalike",
+          "box": [
+            307.0,
+            315.0,
+            386.0,
+            402.0
+          ]
+        },
+        {
+          "item_id": "test-00002820-02",
+          "cls": "lookalike",
+          "box": [
+            221.0,
+            247.0,
+            303.0,
+            332.0
+          ]
+        },
+        {
+          "item_id": "test-00002820-03",
+          "cls": "lookalike",
+          "box": [
+            163.0,
+            308.0,
+            246.0,
+            403.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002821.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002821-00",
+          "cls": "lookalike",
+          "box": [
+            282.0,
+            472.0,
+            356.0,
+            553.0
+          ]
+        },
+        {
+          "item_id": "test-00002821-01",
+          "cls": "lookalike",
+          "box": [
+            96.0,
+            213.0,
+            171.0,
+            278.0
+          ]
+        },
+        {
+          "item_id": "test-00002821-02",
+          "cls": "lookalike",
+          "box": [
+            165.0,
+            303.0,
+            244.0,
+            371.0
+          ]
+        },
+        {
+          "item_id": "test-00002821-03",
+          "cls": "lookalike",
+          "box": [
+            461.0,
+            259.0,
+            541.0,
+            332.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002822.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002822-00",
+          "cls": "lookalike",
+          "box": [
+            194.0,
+            393.0,
+            265.0,
+            458.0
+          ]
+        },
+        {
+          "item_id": "test-00002822-01",
+          "cls": "lookalike",
+          "box": [
+            305.0,
+            325.0,
+            382.0,
+            391.0
+          ]
+        },
+        {
+          "item_id": "test-00002822-02",
+          "cls": "lookalike",
+          "box": [
+            192.0,
+            280.0,
+            258.0,
+            337.0
+          ]
+        },
+        {
+          "item_id": "test-00002822-03",
+          "cls": "lookalike",
+          "box": [
+            258.0,
+            222.0,
+            323.0,
+            279.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002823.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002823-00",
+          "cls": "lookalike",
+          "box": [
+            141.0,
+            428.0,
+            216.0,
+            497.0
+          ]
+        },
+        {
+          "item_id": "test-00002823-01",
+          "cls": "lookalike",
+          "box": [
+            324.0,
+            238.0,
+            392.0,
+            303.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002824.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002824-00",
+          "cls": "lookalike",
+          "box": [
+            155.0,
+            348.0,
+            256.0,
+            440.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002825.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002825-00",
+          "cls": "lookalike",
+          "box": [
+            107.0,
+            464.0,
+            204.0,
+            547.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002826.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002826-00",
+          "cls": "lookalike",
+          "box": [
+            235.0,
+            170.0,
+            332.0,
+            258.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002827.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002827-00",
+          "cls": "lookalike",
+          "box": [
+            189.0,
+            397.0,
+            262.0,
+            467.0
+          ]
+        },
+        {
+          "item_id": "test-00002827-01",
+          "cls": "lookalike",
+          "box": [
+            314.0,
+            197.0,
+            379.0,
+            256.0
+          ]
+        },
+        {
+          "item_id": "test-00002827-02",
+          "cls": "lookalike",
+          "box": [
+            428.0,
+            286.0,
+            490.0,
+            350.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002828.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002828-00",
+          "cls": "lookalike",
+          "box": [
+            118.0,
+            419.0,
+            206.0,
+            497.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002829.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002829-00",
+          "cls": "lookalike",
+          "box": [
+            221.0,
+            396.0,
+            316.0,
+            482.0
+          ]
+        },
+        {
+          "item_id": "test-00002829-01",
+          "cls": "lookalike",
+          "box": [
+            166.0,
+            262.0,
+            252.0,
+            342.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002830.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002830-00",
+          "cls": "lookalike",
+          "box": [
+            351.0,
+            200.0,
+            438.0,
+            284.0
+          ]
+        },
+        {
+          "item_id": "test-00002830-01",
+          "cls": "lookalike",
+          "box": [
+            434.0,
+            299.0,
+            526.0,
+            384.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002831.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002831-00",
+          "cls": "lookalike",
+          "box": [
+            165.0,
+            169.0,
+            256.0,
+            255.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002832.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002832-00",
+          "cls": "loose_battery",
+          "box": [
+            125.0,
+            365.0,
+            248.0,
+            531.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002833.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002833-00",
+          "cls": "loose_battery",
+          "box": [
+            235.0,
+            366.0,
+            369.0,
+            499.0
+          ]
+        },
+        {
+          "item_id": "test-00002833-01",
+          "cls": "loose_battery",
+          "box": [
+            214.0,
+            156.0,
+            310.0,
+            292.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002834.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002834-00",
+          "cls": "loose_battery",
+          "box": [
+            150.0,
+            377.0,
+            343.0,
+            498.0
+          ]
+        },
+        {
+          "item_id": "test-00002834-01",
+          "cls": "loose_battery",
+          "box": [
+            183.0,
+            199.0,
+            335.0,
+            284.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002835.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002835-00",
+          "cls": "loose_battery",
+          "box": [
+            208.0,
+            354.0,
+            346.0,
+            480.0
+          ]
+        },
+        {
+          "item_id": "test-00002835-01",
+          "cls": "loose_battery",
+          "box": [
+            192.0,
+            141.0,
+            323.0,
+            305.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002836.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002836-00",
+          "cls": "loose_battery",
+          "box": [
+            446.0,
+            289.0,
+            528.0,
+            449.0
+          ]
+        },
+        {
+          "item_id": "test-00002836-01",
+          "cls": "loose_battery",
+          "box": [
+            200.0,
+            368.0,
+            363.0,
+            437.0
+          ]
+        },
+        {
+          "item_id": "test-00002836-02",
+          "cls": "loose_battery",
+          "box": [
+            87.0,
+            229.0,
+            217.0,
+            343.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002837.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002837-00",
+          "cls": "loose_battery",
+          "box": [
+            219.0,
+            323.0,
+            413.0,
+            452.0
+          ]
+        },
+        {
+          "item_id": "test-00002837-01",
+          "cls": "loose_battery",
+          "box": [
+            269.0,
+            147.0,
+            435.0,
+            317.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002838.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002838-00",
+          "cls": "loose_battery",
+          "box": [
+            126.0,
+            274.0,
+            277.0,
+            435.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002839.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002839-00",
+          "cls": "loose_battery",
+          "box": [
+            145.0,
+            343.0,
+            232.0,
+            498.0
+          ]
+        },
+        {
+          "item_id": "test-00002839-01",
+          "cls": "loose_battery",
+          "box": [
+            255.0,
+            337.0,
+            431.0,
+            467.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002840.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002840-00",
+          "cls": "loose_battery",
+          "box": [
+            167.0,
+            390.0,
+            289.0,
+            560.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002841.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002841-00",
+          "cls": "loose_battery",
+          "box": [
+            188.0,
+            380.0,
+            335.0,
+            602.0
+          ]
+        },
+        {
+          "item_id": "test-00002841-01",
+          "cls": "loose_battery",
+          "box": [
+            87.0,
+            102.0,
+            161.0,
+            299.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002842.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002842-00",
+          "cls": "loose_battery",
+          "box": [
+            220.0,
+            375.0,
+            362.0,
+            591.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002843.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002843-00",
+          "cls": "loose_battery",
+          "box": [
+            100.0,
+            164.0,
+            279.0,
+            262.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002844.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002844-00",
+          "cls": "loose_battery",
+          "box": [
+            69.0,
+            339.0,
+            266.0,
+            493.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002845.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002845-00",
+          "cls": "loose_battery",
+          "box": [
+            73.0,
+            246.0,
+            299.0,
+            353.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002846.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002846-00",
+          "cls": "loose_battery",
+          "box": [
+            91.0,
+            94.0,
+            240.0,
+            292.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002847.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002847-00",
+          "cls": "loose_battery",
+          "box": [
+            207.0,
+            256.0,
+            320.0,
+            458.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002848.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002848-00",
+          "cls": "loose_battery",
+          "box": [
+            197.0,
+            256.0,
+            423.0,
+            368.0
+          ]
+        },
+        {
+          "item_id": "test-00002848-01",
+          "cls": "loose_battery",
+          "box": [
+            31.0,
+            236.0,
+            182.0,
+            348.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002849.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002849-00",
+          "cls": "loose_battery",
+          "box": [
+            281.0,
+            270.0,
+            427.0,
+            460.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002850.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002850-00",
+          "cls": "loose_battery",
+          "box": [
+            348.0,
+            230.0,
+            548.0,
+            308.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002851.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002851-00",
+          "cls": "loose_battery",
+          "box": [
+            161.0,
+            444.0,
+            303.0,
+            571.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002852.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002852-00",
+          "cls": "loose_battery",
+          "box": [
+            207.0,
+            288.0,
+            346.0,
+            440.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002853.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002853-00",
+          "cls": "loose_battery",
+          "box": [
+            216.0,
+            382.0,
+            351.0,
+            547.0
+          ]
+        },
+        {
+          "item_id": "test-00002853-01",
+          "cls": "loose_battery",
+          "box": [
+            129.0,
+            138.0,
+            297.0,
+            255.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002854.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002854-00",
+          "cls": "loose_battery",
+          "box": [
+            305.0,
+            263.0,
+            438.0,
+            448.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002855.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002855-00",
+          "cls": "loose_battery",
+          "box": [
+            95.0,
+            267.0,
+            265.0,
+            329.0
+          ]
+        },
+        {
+          "item_id": "test-00002855-01",
+          "cls": "loose_battery",
+          "box": [
+            332.0,
+            328.0,
+            541.0,
+            507.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002856.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002856-00",
+          "cls": "loose_battery",
+          "box": [
+            128.0,
+            353.0,
+            306.0,
+            523.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002857.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002857-00",
+          "cls": "loose_battery",
+          "box": [
+            233.0,
+            202.0,
+            416.0,
+            371.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002858.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002858-00",
+          "cls": "loose_battery",
+          "box": [
+            252.0,
+            304.0,
+            408.0,
+            449.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002859.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002859-00",
+          "cls": "loose_battery",
+          "box": [
+            187.0,
+            307.0,
+            363.0,
+            473.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002860.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002860-00",
+          "cls": "loose_battery",
+          "box": [
+            270.0,
+            323.0,
+            349.0,
+            510.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002861.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002861-00",
+          "cls": "loose_battery",
+          "box": [
+            226.0,
+            432.0,
+            520.0,
+            509.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002862.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002862-00",
+          "cls": "loose_battery",
+          "box": [
+            152.0,
+            166.0,
+            361.0,
+            412.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002863.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002863-00",
+          "cls": "loose_battery",
+          "box": [
+            127.0,
+            388.0,
+            329.0,
+            464.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002864.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002864-00",
+          "cls": "loose_battery",
+          "box": [
+            246.0,
+            426.0,
+            440.0,
+            506.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002865.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002865-00",
+          "cls": "loose_battery",
+          "box": [
+            237.0,
+            407.0,
+            450.0,
+            496.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002866.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002866-00",
+          "cls": "loose_battery",
+          "box": [
+            283.0,
+            295.0,
+            367.0,
+            518.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002867.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002867-00",
+          "cls": "loose_battery",
+          "box": [
+            427.0,
+            105.0,
+            500.0,
+            372.0
+          ]
+        },
+        {
+          "item_id": "test-00002867-01",
+          "cls": "loose_battery",
+          "box": [
+            250.0,
+            49.0,
+            319.0,
+            312.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002868.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002868-00",
+          "cls": "loose_battery",
+          "box": [
+            205.0,
+            165.0,
+            351.0,
+            311.0
+          ]
+        },
+        {
+          "item_id": "test-00002868-01",
+          "cls": "loose_battery",
+          "box": [
+            270.0,
+            163.0,
+            425.0,
+            296.0
+          ]
+        },
+        {
+          "item_id": "test-00002868-02",
+          "cls": "loose_battery",
+          "box": [
+            311.0,
+            130.0,
+            474.0,
+            255.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002869.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002869-00",
+          "cls": "loose_battery",
+          "box": [
+            235.0,
+            329.0,
+            312.0,
+            510.0
+          ]
+        },
+        {
+          "item_id": "test-00002869-01",
+          "cls": "loose_battery",
+          "box": [
+            160.0,
+            297.0,
+            276.0,
+            468.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002870.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002870-00",
+          "cls": "loose_battery",
+          "box": [
+            285.0,
+            232.0,
+            592.0,
+            350.0
+          ]
+        },
+        {
+          "item_id": "test-00002870-01",
+          "cls": "loose_battery",
+          "box": [
+            81.0,
+            173.0,
+            382.0,
+            301.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002871.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002871-00",
+          "cls": "loose_battery",
+          "box": [
+            286.0,
+            133.0,
+            345.0,
+            332.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002872.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002872-00",
+          "cls": "lookalike",
+          "box": [
+            248.0,
+            149.0,
+            476.0,
+            299.0
+          ]
+        },
+        {
+          "item_id": "test-00002872-01",
+          "cls": "lookalike",
+          "box": [
+            90.0,
+            91.0,
+            337.0,
+            241.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002873.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002873-00",
+          "cls": "lookalike",
+          "box": [
+            375.0,
+            43.0,
+            586.0,
+            176.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002874.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002874-00",
+          "cls": "lookalike",
+          "box": [
+            409.0,
+            109.0,
+            580.0,
+            249.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002875.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002875-00",
+          "cls": "lookalike",
+          "box": [
+            358.0,
+            148.0,
+            547.0,
+            253.0
+          ]
+        },
+        {
+          "item_id": "test-00002875-01",
+          "cls": "lookalike",
+          "box": [
+            87.0,
+            147.0,
+            271.0,
+            251.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002876.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002876-00",
+          "cls": "lookalike",
+          "box": [
+            327.0,
+            215.0,
+            496.0,
+            273.0
+          ]
+        },
+        {
+          "item_id": "test-00002876-01",
+          "cls": "lookalike",
+          "box": [
+            153.0,
+            166.0,
+            299.0,
+            254.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002877.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002877-00",
+          "cls": "lookalike",
+          "box": [
+            223.0,
+            71.0,
+            447.0,
+            162.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002878.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002878-00",
+          "cls": "lookalike",
+          "box": [
+            190.0,
+            102.0,
+            453.0,
+            193.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002879.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002879-00",
+          "cls": "lookalike",
+          "box": [
+            361.0,
+            155.0,
+            524.0,
+            240.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002880.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002880-00",
+          "cls": "lookalike",
+          "box": [
+            222.0,
+            111.0,
+            546.0,
+            221.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002881.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002881-00",
+          "cls": "lookalike",
+          "box": [
+            301.0,
+            63.0,
+            495.0,
+            199.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002882.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002882-00",
+          "cls": "lookalike",
+          "box": [
+            183.0,
+            107.0,
+            315.0,
+            161.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002883.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002883-00",
+          "cls": "lookalike",
+          "box": [
+            359.0,
+            99.0,
+            473.0,
+            186.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002884.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002884-00",
+          "cls": "lookalike",
+          "box": [
+            115.0,
+            151.0,
+            424.0,
+            259.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002885.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002885-00",
+          "cls": "lookalike",
+          "box": [
+            198.0,
+            160.0,
+            328.0,
+            217.0
+          ]
+        },
+        {
+          "item_id": "test-00002885-01",
+          "cls": "lookalike",
+          "box": [
+            442.0,
+            93.0,
+            585.0,
+            166.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002886.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002886-00",
+          "cls": "lookalike",
+          "box": [
+            378.0,
+            178.0,
+            596.0,
+            298.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002887.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002887-00",
+          "cls": "lookalike",
+          "box": [
+            302.0,
+            227.0,
+            519.0,
+            328.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002888.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002888-00",
+          "cls": "lookalike",
+          "box": [
+            232.0,
+            189.0,
+            377.0,
+            281.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002889.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002889-00",
+          "cls": "lookalike",
+          "box": [
+            320.0,
+            63.0,
+            519.0,
+            147.0
+          ]
+        },
+        {
+          "item_id": "test-00002889-01",
+          "cls": "lookalike",
+          "box": [
+            113.0,
+            38.0,
+            315.0,
+            111.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002890.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002890-00",
+          "cls": "lookalike",
+          "box": [
+            119.0,
+            235.0,
+            301.0,
+            321.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002891.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002891-00",
+          "cls": "lookalike",
+          "box": [
+            246.0,
+            129.0,
+            469.0,
+            202.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002892.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002892-00",
+          "cls": "lookalike",
+          "box": [
+            396.0,
+            206.0,
+            575.0,
+            265.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002893.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002893-00",
+          "cls": "lookalike",
+          "box": [
+            162.0,
+            73.0,
+            309.0,
+            195.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002894.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002894-00",
+          "cls": "lookalike",
+          "box": [
+            155.0,
+            156.0,
+            389.0,
+            255.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002895.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002895-00",
+          "cls": "lookalike",
+          "box": [
+            148.0,
+            181.0,
+            382.0,
+            287.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002896.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002896-00",
+          "cls": "lookalike",
+          "box": [
+            234.0,
+            109.0,
+            371.0,
+            167.0
+          ]
+        },
+        {
+          "item_id": "test-00002896-01",
+          "cls": "lookalike",
+          "box": [
+            297.0,
+            65.0,
+            403.0,
+            121.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002897.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002897-00",
+          "cls": "lookalike",
+          "box": [
+            271.0,
+            154.0,
+            353.0,
+            266.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002898.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002898-00",
+          "cls": "lookalike",
+          "box": [
+            92.0,
+            63.0,
+            328.0,
+            172.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002899.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002899-00",
+          "cls": "lookalike",
+          "box": [
+            181.0,
+            189.0,
+            560.0,
+            288.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002900.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002900-00",
+          "cls": "lookalike",
+          "box": [
+            193.0,
+            228.0,
+            304.0,
+            279.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002901.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002901-00",
+          "cls": "lookalike",
+          "box": [
+            100.0,
+            132.0,
+            416.0,
+            248.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002902.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002902-00",
+          "cls": "lookalike",
+          "box": [
+            102.0,
+            162.0,
+            323.0,
+            248.0
+          ]
+        },
+        {
+          "item_id": "test-00002902-01",
+          "cls": "lookalike",
+          "box": [
+            386.0,
+            165.0,
+            602.0,
+            237.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002903.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002903-00",
+          "cls": "lookalike",
+          "box": [
+            238.0,
+            189.0,
+            370.0,
+            301.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002904.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002904-00",
+          "cls": "lookalike",
+          "box": [
+            31.0,
+            142.0,
+            266.0,
+            219.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002905.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002905-00",
+          "cls": "lookalike",
+          "box": [
+            57.0,
+            208.0,
+            300.0,
+            295.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002906.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002906-00",
+          "cls": "lookalike",
+          "box": [
+            347.0,
+            209.0,
+            630.0,
+            313.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002907.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002907-00",
+          "cls": "lookalike",
+          "box": [
+            12.0,
+            165.0,
+            267.0,
+            266.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002908.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002908-00",
+          "cls": "lookalike",
+          "box": [
+            299.0,
+            193.0,
+            549.0,
+            284.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002909.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002909-00",
+          "cls": "lookalike",
+          "box": [
+            220.0,
+            218.0,
+            342.0,
+            357.0
+          ]
+        },
+        {
+          "item_id": "test-00002909-01",
+          "cls": "lookalike",
+          "box": [
+            69.0,
+            177.0,
+            220.0,
+            274.0
+          ]
+        },
+        {
+          "item_id": "test-00002909-02",
+          "cls": "lookalike",
+          "box": [
+            273.0,
+            109.0,
+            408.0,
+            236.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002910.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002910-00",
+          "cls": "lookalike",
+          "box": [
+            291.0,
+            203.0,
+            573.0,
+            297.0
+          ]
+        }
+      ]
+    },
+    {
+      "image": "dataset/test/images/00002911.jpg",
+      "session": "public_test",
+      "items": [
+        {
+          "item_id": "test-00002911-00",
+          "cls": "lookalike",
+          "box": [
+            107.0,
+            219.0,
+            296.0,
+            308.0
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "Public external test set (not used for training). Official val and test splits of the CC0 Kaggle dataset. Source classes: battery -> loose_battery; dice, toycar -> lookalike. dhash near-duplicates dropped: 0 (max Hamming 4). External proxy only: this is not own-capture data."
+}
