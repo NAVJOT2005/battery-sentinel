@@ -7,15 +7,20 @@ environment; no defaults live in code.
 
 from __future__ import annotations
 
+import os
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from sentinel.schemas import Verdict
+from sentinel.schemas import ItemType, Verdict
 
 SourceKind = Literal["folder", "video", "webcam"]
+ProviderName = Literal["groq", "gemini", "ollama", "claude"]
+ThinkingMode = Literal["off", "minimal"]
+DetectorKind = Literal["yolo", "yoloworld"]
 
 
 class _Section(BaseModel):
@@ -41,25 +46,129 @@ class SourceConfig(_Section):
 
 
 class DetectorConfig(_Section):
+    kind: DetectorKind = "yolo"
     model: str | None = None
     conf_threshold: float = Field(default=0.35, ge=0.0, le=1.0)
     classes: tuple[str, ...] = ("loose_battery", "battery_device", "lookalike")
+    # Open-vocabulary prompts for kind: yoloworld. Keys must be in classes.
+    prompts: dict[str, str] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def _classes_valid(self) -> DetectorConfig:
+        if not self.classes:
+            raise ValueError("detector.classes must not be empty")
+        if len(set(self.classes)) != len(self.classes):
+            raise ValueError("detector.classes must not contain duplicates")
+        allowed = {t.value for t in ItemType if t is not ItemType.UNKNOWN}
+        unknown_classes = sorted(set(self.classes) - allowed)
+        if unknown_classes:
+            raise ValueError(f"detector.classes has unknown item types: {unknown_classes}")
+        unknown_prompts = sorted(set(self.prompts) - set(self.classes))
+        if unknown_prompts:
+            raise ValueError(
+                f"detector.prompts keys must be in detector.classes: {unknown_prompts}"
+            )
+        return self
+
+
+class ProviderConfig(_Section):
+    """One Tier-2 provider. Model, key and host names come from env vars, not code."""
+
+    name: ProviderName
+    model_env: str = Field(min_length=1)
+    api_key_env: str | None = None
+    host_env: str | None = None
+    timeout_s: float = Field(default=8.0, gt=0.0)
+    rpm: int = Field(default=20, ge=1)
+    thinking: ThinkingMode = "off"
+    keep_alive: str | None = None
+
+    @model_validator(mode="after")
+    def _provider_rules(self) -> ProviderConfig:
+        if self.name == "ollama":
+            if self.keep_alive is None:
+                raise ValueError("the ollama provider needs keep_alive (for example '30m')")
+            if self.api_key_env is not None:
+                raise ValueError("the ollama provider does not use api_key_env")
+        else:
+            if self.keep_alive is not None:
+                raise ValueError("keep_alive is only valid for the ollama provider")
+            if self.api_key_env is None:
+                raise ValueError(f"provider '{self.name}' needs api_key_env")
+        return self
+
+    def resolved_model(self, environ: Mapping[str, str] | None = None) -> str:
+        """Return the model name from the env var named by ``model_env``."""
+        env = os.environ if environ is None else environ
+        value = (env.get(self.model_env) or "").strip()
+        if not value:
+            raise ValueError(
+                f"environment variable {self.model_env} is not set "
+                f"(needed for provider '{self.name}')"
+            )
+        return value
+
+
+class BreakerConfig(_Section):
+    failures: int = Field(default=3, ge=1)
+    cooldown_s: float = Field(default=30.0, ge=0.0)
+
+
+class CropConfig(_Section):
+    max_side_px: int = Field(default=512, ge=32)
+
+
+def default_providers() -> tuple[ProviderConfig, ...]:
+    """Starting order groq -> gemini -> ollama. The bench decides the final order."""
+    return (
+        ProviderConfig(
+            name="groq",
+            model_env="SENTINEL_GROQ_MODEL",
+            api_key_env="GROQ_API_KEY",
+            timeout_s=8.0,
+            rpm=20,
+            thinking="off",
+        ),
+        ProviderConfig(
+            name="gemini",
+            model_env="SENTINEL_GEMINI_MODEL",
+            api_key_env="GEMINI_API_KEY",
+            timeout_s=8.0,
+            rpm=10,
+            thinking="off",
+        ),
+        ProviderConfig(
+            name="ollama",
+            model_env="SENTINEL_OLLAMA_MODEL",
+            host_env="OLLAMA_HOST",
+            timeout_s=8.0,
+            rpm=60,
+            thinking="off",
+            keep_alive="30m",
+        ),
+    )
 
 
 class VerifyConfig(_Section):
     enabled: bool = False
     trigger_low: float = Field(default=0.45, ge=0.0, le=1.0)
     trigger_high: float = Field(default=0.75, ge=0.0, le=1.0)
-    providers: tuple[str, ...] = ("claude", "gemini", "ollama")
-    timeout_s: float = Field(default=20.0, gt=0.0)
-    retries: int = Field(default=1, ge=0, le=3)
-    max_calls_per_minute: int = Field(default=30, ge=1)
+    providers: tuple[ProviderConfig, ...] = Field(default_factory=default_providers)
+    retries: int = Field(default=1, ge=0, le=1)  # one repair retry on invalid JSON only
     cache_path: str = "data/vlm_cache"
+    breaker: BreakerConfig = Field(default_factory=BreakerConfig)
+    crop: CropConfig = Field(default_factory=CropConfig)
+    hedge: bool = False
 
     @model_validator(mode="after")
-    def _band_ordered(self) -> VerifyConfig:
+    def _verify_rules(self) -> VerifyConfig:
         if self.trigger_low >= self.trigger_high:
             raise ValueError("verify.trigger_low must be less than verify.trigger_high")
+        names = [provider.name for provider in self.providers]
+        if len(names) != len(set(names)):
+            raise ValueError("verify.providers must not repeat a provider")
+        if self.enabled and not self.providers:
+            raise ValueError("verify.enabled is true but verify.providers is empty")
         return self
 
 

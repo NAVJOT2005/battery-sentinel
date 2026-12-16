@@ -10,26 +10,58 @@ source:
   loop: false
 
 detector:
+  kind: yolo # yolo | yoloworld (open-vocabulary baseline)
   model: null # path to a YOLO weight file; null = not trained yet
   conf_threshold: 0.35
   classes:
     - loose_battery
     - battery_device
     - lookalike
+  prompts: {} # only for kind: yoloworld, keyed by class name
 
 verify:
   enabled: false
   # A track is sent to the verifier when its best score falls inside this band.
   trigger_low: 0.45
   trigger_high: 0.75
-  providers: # tried in this order
-    - claude
-    - gemini
-    - ollama
-  timeout_s: 20.0
-  retries: 1 # one repair retry on invalid JSON
-  max_calls_per_minute: 30
+  # Order is a starting hypothesis: groq -> gemini -> ollama.
+  # Run `sentinel bench-providers` and set the order and timeouts from measured results.
+  # Rate limits start low: use the lowest reported limit until console limits are confirmed.
+  providers:
+    - name: groq
+      model_env: SENTINEL_GROQ_MODEL
+      api_key_env: GROQ_API_KEY
+      timeout_s: 8.0 # set to 1.5-2x measured p95 from the bench
+      rpm: 20
+      thinking: "off" # "off" | "minimal"; quote it, YAML reads bare off as false
+    - name: gemini
+      model_env: SENTINEL_GEMINI_MODEL
+      api_key_env: GEMINI_API_KEY
+      timeout_s: 8.0
+      rpm: 10
+      thinking: "off"
+    - name: ollama
+      model_env: SENTINEL_OLLAMA_MODEL
+      host_env: OLLAMA_HOST
+      timeout_s: 8.0
+      rpm: 60
+      thinking: "off"
+      keep_alive: 30m
+    # Claude is optional and off by default. Add an entry like this to enable it:
+    # - name: claude
+    #   model_env: SENTINEL_CLAUDE_MODEL
+    #   api_key_env: ANTHROPIC_API_KEY
+    #   timeout_s: 8.0
+    #   rpm: 10
+    #   thinking: minimal
+  retries: 1 # one repair retry on invalid JSON only
   cache_path: data/vlm_cache
+  breaker:
+    failures: 3 # open the circuit after this many consecutive failures
+    cooldown_s: 30.0 # skip the provider for this long, then try one probe
+  crop:
+    max_side_px: 512 # crops sent to the verifier never exceed this side
+  hedge: false # true = send to the next provider in parallel after the hedge delay
 
 policy:
   alert_verdicts:

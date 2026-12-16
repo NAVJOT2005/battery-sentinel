@@ -2,22 +2,31 @@
 __pycache__/
 *.py[cod]
 .venv/
+.venv*/
 *.egg-info/
 dist/
 build/
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
 .coverage
 htmlcov/
 
-# Local data and artefacts
+# Local data, crops, caches and artefacts
 data/
+crops/
 runs/
+weights/
 *.sqlite
+*.sqlite3
 *.sqlite-journal
+*.db
 *.mp4
 *.onnx
 *.pt
+*.pth
+*.engine
+*.weights
 *.jpg
 *.jpeg
 
@@ -26,3 +35,5 @@ runs/
 
 # Env and secrets
 .env
+.env.*
+!.env.example

@@ -1,0 +1,13 @@
+# Normalise text files to LF in the repository, on every platform.
+* text=auto eol=lf
+
+# Binary assets: never touch line endings.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pt binary
+*.pth binary
+*.onnx binary
+*.sqlite binary
+*.sqlite3 binary
+*.db binary
