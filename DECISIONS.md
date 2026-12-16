@@ -30,11 +30,11 @@ camera, no model download and no network in tests. `.[vision]` adds OpenCV and
 Ultralytics for the live path. CI installs the light set, which keeps runs fast
 and offline-safe.
 
-## D5 — Python 3.11 target, 3.14 tolerated
+## D5 — Python 3.11 everywhere
 
-`requires-python = ">=3.11"`. CI runs 3.11 because Ultralytics support is
-widest there. The development machine runs 3.14, so the scaffold avoids 3.12+
-only features. Optional extras may not install on 3.14; the core does.
+`requires-python = ">=3.11"`. The lockfile, CI, local tests (`.venv`) and the
+vision env (`.venv-vision`) all use Python 3.11. The 3.13 vision env was
+recreated on 3.11 and then deleted. Local test and eval commands run on 3.11.
 
 ## D6 — Sample frames are generated, not captured
 
@@ -67,8 +67,10 @@ YAML reads bare `off` as `false`, so the value is quoted: `thinking: "off"`.
 Goal: the fastest correct verdict for uncertain items. A high-confidence alert
 comes from the detector and never waits on an API.
 
-- Starting order is `groq -> gemini -> ollama`. The order is a hypothesis. Set
-  it from measured results. If Ollama is fastest on this machine, Ollama leads.
+- Starting order is `groq -> gemini -> ollama`. The order is a hypothesis for
+  the cloud providers. Cloud providers stay first. Ollama on this machine is a
+  slow last-resort fallback only; `bench-providers` reports its latency
+  honestly and does not move it ahead of the cloud providers.
 - `sentinel bench-providers` sends the same fixed crops to every configured
   provider. It reports p50 and p95 latency, schema-valid rate, error rate and
   429 rate to `eval/reports`. The router order and timeouts come from that
@@ -107,24 +109,35 @@ and the evaluation harness rejects synthetic manifests. Real datasets stay in
 ground-truth boxes, sessions and SHA-256 hashes. The harness checks every hash
 before scoring.
 
-## D12 — Time plan in hours (deadline 21 December)
+## D12 — Time plan in hours (re-planned for P2–P6)
 
-Assumption: 6 days from 16 to 21 December at 8 hours a day is 48 hours. P0 is
-done. P1–P6 are 95 percent of the plan, which is 45.6 hours, with 2.4 hours of
-slack.
+Assumption: deadline 21 December at end of day, local time, and 5 working days
+at 8 hours per day = 40 hours. The deadline time/timezone and hours per day
+were blank in the review message, so these are assumed values. If the real
+deadline time or hours differ, scale the table.
 
-| Phase | Share | Hours at 48 h | Fits? |
-| --- | ---: | ---: | --- |
-| P1 data + baseline | 20% | 9.6 h | Only if capture and labels exist. Capture is not confirmed. |
-| P2 live Tier 1 | 15% | 7.2 h | Tight. Needs trained weights. |
-| P3 verifier | 20% | 9.6 h | Fits if provider keys work. |
-| P4 full eval + gate | 15% | 7.2 h | Needs own-capture sessions for the held-out split. |
-| P5 dashboard + queue | 10% | 4.8 h | Fits as a thin version. |
-| P6 polish + demo | 15% | 7.2 h | At risk. Feature freeze must hold. |
+Day 1 is 16 December. Day 4 is 19 December. Feature freeze is at the end of
+day 4. Day 5 morning (20 December, 08:00–12:00) is demo recording, write-up and
+upload. That leaves at least 6 hours of buffer before the deadline (more if the
+deadline is late on 21 December).
 
-Each lost day removes 8 hours. If only 5 days are left (40 hours), multiply the
-hours by 0.83. P1 and P4 still need the missing capture confirmation. P1 was
-delivered with a public external proxy baseline for that reason.
+| Item | Hours | When |
+| --- | ---: | --- |
+| P1 fixes, capture/prelabel tools, training scripts, hardware plan | 3 h | Day 1 |
+| P2 live Tier 1 (placeholder detector, tracker, replay) | 5 h | Day 1–2 |
+| P3 verifier: `bench-providers`, router, breaker, cache, fake tests | 10 h | Day 2–3 |
+| P4 full eval + CI gate (own capture dependent) | 5 h | Day 3 |
+| P5 thin read-only live view + review-queue file export | 3 h | Day 4 |
+| P6 polish (2 h) + day-5 morning demo/write-up/upload (3 h) | 5 h | Day 4–5 |
+| Reserve for capture/label integration and retraining | 3 h | Any day |
+| Buffer before deadline | 6 h | After upload |
+| Total | 40 h | |
+
+Cut order stays: label export, tracker polish, sliced inference. P5 is cut to
+a thin read-only live view plus review-queue file export now. The full
+dashboard is only built if time remains after P4 and the gate. Capture and
+labelling are the user's parallel task; P4 cannot close without at least two
+sessions and a held-out session.
 
 ## D13 — Detector class check and optional open-vocabulary mode
 
@@ -145,3 +158,76 @@ with dhash first. The dataset is an external test only: no model is trained on
 it, images stay in `data/`, and each image hash is in the committed manifest.
 The report is labelled `public_external_zero_shot_baseline`. It is not a claim
 about own-capture accuracy.
+
+## D15 — Evaluation gauge: false alerts per 100, resolution warnings, cluster bootstrap
+
+The false-alert budget unit is alerts on non-hazard items per `eval.budget_per`
+non-hazard items (default 100), not per 1000. With small non-hazard counts a
+per-1000 budget is below the resolution of the data. Every report prints
+`n_non_hazard`, `min_resolvable_budget` (`budget_per / n_non_hazard`) and a
+warning for every budget whose expected alert count is below 1. The fixed
+threshold report also prints item-level precision and false-alert count.
+
+Bootstrap resamples follow `eval.n_boot` (default 2000) from config, and one
+number is printed in the report. The resampling unit is the image cluster: all
+items in one image stay together. The report states the unit. The harness is
+image-level and does not track items across video frames; the report says so.
+The public report was regenerated with these rules and Python 3.11.
+
+## D16 — Hardware and training plan (GTX 1650 4 GB VRAM, 8 GB RAM)
+
+- Do not install the CUDA torch wheel. Local inference runs on CPU with CPU
+  torch. The trained model target is the nano size.
+- Train the baseline on Colab or Kaggle, not on the laptop GPU. `scripts/train.py`
+  trains a YOLO nano model from a YOLO data.yaml and writes weights plus a
+  SHA-256 sidecar. `scripts/export_model.py` exports ONNX or OpenVINO and
+  writes a SHA-256 sidecar. `notebooks/train_colab.ipynb` has the minimal
+  train, export and download steps. Weights stay in `data/weights/` (gitignored).
+  The evaluation and replay reports record `weights_sha256` when the weight
+  file exists.
+- Measure CPU FPS and report it. If FPS is too low, export to ONNX or OpenVINO
+  and report the measured FPS. Placeholder YOLO-World-s on CPU (16 December):
+  about 1.0 FPS on 640 px images (12-frame replay) and 2.9 FPS on 160 px
+  synthetic frames. Trained nano weights are not available yet.
+- Ollama is a slow last-resort fallback only. Cloud providers stay first in
+  `verify.providers`. `bench-providers` in P3 must report Ollama latency
+  honestly.
+
+## D17 — Capture tooling and split rules
+
+`scripts/capture.py` creates session folders (`images/`, `capture.json`,
+`manifest.json`), extracts frames from a phone video at a chosen FPS and writes
+a SHA-256 manifest of frames and source video. `scripts/prelabel.py` runs the
+zero-shot detector on a session and writes YOLO draft labels plus
+`prelabels.json`; the drafts are hints and are not ground truth. The one-page
+phone checklist is in `docs/DATA.md`. Splits are by physical item and session.
+If there is only one physical instance of an item class, record it in
+`LIMITATIONS.md`; the prelabel script prints classes with 0 or 1 draft
+detections as a reminder.
+
+## D18 — P2 live Tier 1 with the placeholder zero-shot detector
+
+`Tier1Engine` uses the existing `Detector` interface. The placeholder config
+`configs/live_zeroshot.yaml` uses YOLO-World zero-shot (`kind: yoloworld`);
+trained weights drop in by setting `kind: yolo` and `model` to one file, with no
+code change. `IouTracker` matches detections by IoU in a deterministic order,
+suppresses overlapping detections in one frame, and keeps track ids across
+frames up to `tracker.max_age`. One track gives at most one alert (a hazard
+class track at or above `detector.conf_threshold`). Annotation uses Pillow and
+is deterministic; MP4 writing uses OpenCV. `sentinel live run` runs the
+configured source. `sentinel live replay` replays a capture session folder and
+writes `alerts.jsonl` and `summary.json` with no wall-clock fields, so replays
+are byte-identical. Measured FPS is printed, not written into the deterministic
+summary. `eval/reports/p2_replay_zeroshot_demo.json` and
+`eval/reports/p2_replay_zeroshot_demo_alerts.jsonl` are the generated replay
+output on 12 public val images (placeholder demo, not an evaluation report: 12
+frames, 6 tracks, 5 alerts).
+
+## D19 — Secrets check and startup check
+
+A pickaxe search for `gsk_` and `AIza` found no key in any commit. The working
+tree has no key; the only match is the fake string in a unit test. `.env` is
+untracked and gitignored. No logs, transcripts, databases or weight files are
+tracked. The user will rotate the keys; never ask for a key in chat. Every CLI
+startup prints which providers have a key present and which model env var is
+set or unset. It never prints a value (`sentinel.envcheck`).

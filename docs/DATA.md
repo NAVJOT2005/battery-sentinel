@@ -17,20 +17,60 @@ Read this list before you touch a battery. Do not skip it.
 - Vapes: use empty or fully discharged units only. Do not open them.
 - Keep water away from the tray.
 
-## Capture checklist
+## Phone capture checklist (one page)
 
-1. Pick a session name, for example `session_2026_12_17_a`.
-2. Set up the camera above the conveyor line, looking down. Keep the light even.
-3. Use one fixed camera, height and lighting per session. Write it down.
-4. Put one item at a time on the belt. Let it pass fully.
-5. Vary position, angle, distance and item type across the session.
-6. Include lookalikes: lighters, USB sticks, glue sticks, lipstick tubes,
-   AA-like sweets or chalk, small bottles, and similar items.
-7. Include battery devices: vapes, earbud cases, singing cards, small toys.
-8. Record each session in `data/sessions.csv` (not in git):
-   `session,date,item_count,camera,notes`.
-9. Capture at least 2 sessions. One session is held out for test in full.
-10. Keep all images of a session in one folder.
+Read the safety rules above first.
+
+- [ ] One session name: `session_YYYY_MM_DD_a`.
+- [ ] Fixed phone, height, angle and light for the whole session.
+- [ ] Phone above the tray, looking down. No zoom changes.
+- [ ] One item at a time. Let it fully enter and leave the view.
+- [ ] Record 10–20 seconds per pass. Several passes per item.
+- [ ] Vary position, angle and distance.
+- [ ] Include loose cells: AA, AAA, 9V, coin, pouch, 18650.
+- [ ] Include battery devices: vapes, earbud cases, singing cards, toys.
+- [ ] Include lookalikes: lighters, USB sticks, glue sticks, lipstick,
+      chalk, small bottles, dice, toy cars.
+- [ ] Note the real count of each item class you use.
+- [ ] Capture at least 2 sessions. One session is held out for test in full.
+- [ ] Keep all frames of one session in one folder.
+- [ ] Record the session in `data/sessions.csv` (not in git):
+      `session,date,item_count,camera,notes`.
+
+## Session folders, video and prelabels
+
+One session is one folder. All frames of a session stay in one split. Capture
+at least 2 sessions; hold out one whole session for test.
+
+```
+data/captures/<session>/
+  capture.json     # session, UTC date, notes
+  images/          # frame_000001.png, ...
+  manifest.json    # SHA-256 of every frame (+ source video hash)
+  prelabels/       # optional draft prelabels from the zero-shot detector
+```
+
+```bash
+# Make an empty session folder
+python scripts/capture.py new-session --session session_2026_12_17_a
+
+# Phone video to frames + SHA-256 manifest (2 FPS, max side 1280 px)
+python scripts/capture.py from-video --session session_2026_12_17_a \
+  --video phone_video.mp4 --fps 2 --max-side 1280
+
+# Rebuild the manifest from images/ (for example after copying phone stills)
+python scripts/capture.py manifest --session session_2026_12_17_a
+
+# Draft prelabels with the zero-shot detector (needs the vision env)
+python scripts/prelabel.py --session-dir data/captures/session_2026_12_17_a \
+  --config configs/live_zeroshot.yaml --min-conf 0.05
+```
+
+The capture `manifest.json` is a hash list of frames, not a ground-truth
+evaluation manifest. Prelabels are hints for the person who labels. Correct
+every box and class before you build the evaluation manifest. The prelabel
+script prints per-class counts and flags classes with 0 or 1 draft detections;
+check the real count and record single-instance classes in `LIMITATIONS.md`.
 
 ## Labelling workflow
 
