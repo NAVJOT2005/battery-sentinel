@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Annotated
 
@@ -11,6 +12,8 @@ from rich.table import Table
 
 from sentinel import __version__
 from sentinel.config import Config
+from sentinel.envcheck import format_provider_env_status, provider_env_status
+from sentinel.eval.manifest import sha256_file
 from sentinel.sources import build_source
 
 app = typer.Typer(add_completion=False, help="Battery Sentinel: battery triage for waste streams.")
@@ -18,6 +21,8 @@ source_app = typer.Typer(help="Run a frame source without the detector.")
 app.add_typer(source_app, name="sources")
 eval_app = typer.Typer(help="Evaluation harness.")
 app.add_typer(eval_app, name="eval")
+live_app = typer.Typer(help="Live Tier 1: detector, tracker, one alert per item.")
+app.add_typer(live_app, name="live")
 
 console = Console()
 
@@ -30,6 +35,20 @@ def _version_callback(value: bool) -> None:
         raise typer.Exit()
 
 
+def _startup_env_check() -> None:
+    """Print which providers have a key present. Never print a value."""
+    if os.environ.get("SENTINEL_SKIP_ENV_CHECK"):
+        return
+    config_path = Path(os.environ.get("SENTINEL_CONFIG", str(DEFAULT_CONFIG)))
+    if not config_path.is_file():
+        return
+    try:
+        cfg = Config.load(config_path)
+    except Exception:  # noqa: BLE001 - the command itself reports config errors
+        return
+    console.print(format_provider_env_status(provider_env_status(cfg)), highlight=False)
+
+
 @app.callback()
 def main(
     version: Annotated[
@@ -38,6 +57,7 @@ def main(
     ] = False,
 ) -> None:
     """Battery Sentinel command line."""
+    _startup_env_check()
 
 
 @app.command("config-check")
@@ -48,6 +68,7 @@ def config_check(
 ) -> None:
     """Validate a config file and print the resolved settings."""
     cfg = Config.load(config)
+    statuses = {status.name: status for status in provider_env_status(cfg)}
     table = Table(title=f"config: {config}", show_header=True, header_style="bold")
     table.add_column("key")
     table.add_column("value")
@@ -64,8 +85,16 @@ def config_check(
     )
     table.add_row("verify.providers", " -> ".join(p.name for p in cfg.verify.providers))
     for provider in cfg.verify.providers:
+        status = statuses[provider.name]
+        if status.key_present is None:
+            key_state = "key n/a"
+        else:
+            key_state = "key present" if status.key_present else "key absent"
+        model_state = "model set" if status.model_present else "model unset"
         details = [
             f"model ${provider.model_env}",
+            key_state,
+            model_state,
             f"timeout {provider.timeout_s:.1f}s",
             f"rpm {provider.rpm}",
             f"thinking {provider.thinking}",
@@ -83,6 +112,11 @@ def config_check(
     table.add_row("verify.crop.max_side_px", str(cfg.verify.crop.max_side_px))
     table.add_row("verify.hedge", str(cfg.verify.hedge))
     table.add_row("policy.false_alarm_budget", str(cfg.policy.false_alarm_budget))
+    table.add_row("eval.n_boot", str(cfg.eval.n_boot))
+    table.add_row("eval.seed", str(cfg.eval.seed))
+    table.add_row("eval.budget_per", str(cfg.eval.budget_per))
+    table.add_row("eval.budgets", ", ".join(f"{b:g}" for b in cfg.eval.budgets))
+    table.add_row("eval.thresholds", ", ".join(f"{t:.2f}" for t in cfg.eval.thresholds))
     table.add_row("store.path", cfg.store.path)
     console.print(table)
 
@@ -148,9 +182,21 @@ def eval_run(
         "detector"
     ),
     n_boot: Annotated[
-        int, typer.Option("--n-boot", help="Bootstrap resamples for the confidence intervals.")
-    ] = 1000,
-    seed: Annotated[int, typer.Option("--seed", help="Random seed for the bootstrap.")] = 0,
+        int | None,
+        typer.Option("--n-boot", help="Bootstrap resamples. Default: eval.n_boot from config."),
+    ] = None,
+    seed: Annotated[
+        int | None,
+        typer.Option("--seed", help="Random seed for the bootstrap. Default: eval.seed."),
+    ] = None,
+    budget_per: Annotated[
+        int | None,
+        typer.Option(
+            "--budget-per",
+            help="False-alert budget unit: alerts per this many non-hazard items. "
+            "Default: eval.budget_per.",
+        ),
+    ] = None,
     markdown: Annotated[
         Path | None, typer.Option("--markdown", help="Also write a Markdown summary here.")
     ] = None,
@@ -167,26 +213,34 @@ def eval_run(
     from sentinel.eval.harness import report_to_markdown
 
     cfg = Config.load(config)
+    resolved_n_boot = cfg.eval.n_boot if n_boot is None else n_boot
+    resolved_seed = cfg.eval.seed if seed is None else seed
+    resolved_budget_per = cfg.eval.budget_per if budget_per is None else budget_per
     try:
         manifest_obj = load_manifest(manifest)
         detector = build_detector(cfg)
         budget = cfg.policy.false_alarm_budget
-        budgets = tuple(sorted({1, 5, 10, budget}))
+        budgets = tuple(sorted({*cfg.eval.budgets, budget}))
+        detector_meta: dict[str, object] = {
+            "kind": cfg.detector.kind,
+            "model": cfg.detector.model,
+            "conf_threshold": cfg.detector.conf_threshold,
+            "classes": list(cfg.detector.classes),
+            "prompts": cfg.detector.prompts,
+        }
+        if cfg.detector.model and Path(cfg.detector.model).is_file():
+            detector_meta["weights_sha256"] = sha256_file(cfg.detector.model)
         report = evaluate_manifest(
             manifest_obj,
             data_root,
             detector,
             budgets=budgets,
-            n_boot=n_boot,
-            seed=seed,
+            thresholds=cfg.eval.thresholds,
+            budget_per=resolved_budget_per,
+            n_boot=resolved_n_boot,
+            seed=resolved_seed,
             kind=kind,
-            detector_meta={
-                "kind": cfg.detector.kind,
-                "model": cfg.detector.model,
-                "conf_threshold": cfg.detector.conf_threshold,
-                "classes": list(cfg.detector.classes),
-                "prompts": cfg.detector.prompts,
-            },
+            detector_meta=detector_meta,
         )
     except (EvalError, DatasetIntegrityError, ValueError, FileNotFoundError) as exc:
         console.print(f"[red]eval error:[/red] {exc}")
@@ -202,6 +256,114 @@ def eval_run(
         f"({counts['items']} items: {counts['hazard_items']} hazard, "
         f"{counts['non_hazard_items']} non-hazard)"
     )
+    for warning in report.get("warnings") or []:
+        console.print(f"[yellow]warning:[/yellow] {warning}")
+
+
+@live_app.command("run")
+def live_run(
+    config: Annotated[Path, typer.Option("--config", "-c", help="Path to a YAML config.")] = (
+        DEFAULT_CONFIG
+    ),
+    out_video: Annotated[
+        Path | None, typer.Option("--out-video", help="Write an annotated MP4 stream here.")
+    ] = None,
+    out_events: Annotated[
+        Path | None, typer.Option("--out-events", help="Write alerts as JSONL here.")
+    ] = None,
+    out_summary: Annotated[
+        Path | None, typer.Option("--out-summary", help="Write the run summary JSON here.")
+    ] = None,
+    annotated_dir: Annotated[
+        Path | None, typer.Option("--annotated-dir", help="Write annotated frames as PNGs here.")
+    ] = None,
+    show: Annotated[
+        bool, typer.Option("--show", help="Open a preview window. Press q to stop.")
+    ] = False,
+    max_frames: Annotated[
+        int | None, typer.Option("--max-frames", help="Stop after this many frames.")
+    ] = None,
+) -> None:
+    """Run Tier 1 on the configured source and print measured FPS."""
+    from sentinel.live.runner import run_live
+
+    cfg = Config.load(config)
+    try:
+        stats = run_live(
+            cfg,
+            out_video=out_video,
+            out_events=out_events,
+            out_summary=out_summary,
+            annotated_dir=annotated_dir,
+            show=show,
+            max_frames=max_frames,
+        )
+    except (FileNotFoundError, ValueError, ImportError, RuntimeError) as exc:
+        console.print(f"[red]live error:[/red] {exc}")
+        raise typer.Exit(code=1) from exc
+    console.print(
+        f"[green]{stats.frames} frame(s), {stats.tracks} track(s), {stats.alerts} alert(s)"
+        f", {stats.fps:.2f} FPS[/green]"
+    )
+    if out_video is not None:
+        console.print(f"annotated video: {out_video}")
+    if out_events is not None:
+        console.print(f"alerts JSONL: {out_events}")
+    if out_summary is not None:
+        console.print(f"summary: {out_summary}")
+
+
+@live_app.command("replay")
+def live_replay(
+    session_dir: Annotated[
+        Path, typer.Option("--session-dir", help="Capture session folder with images/.")
+    ],
+    config: Annotated[Path, typer.Option("--config", "-c", help="Path to a YAML config.")] = (
+        DEFAULT_CONFIG
+    ),
+    out_dir: Annotated[
+        Path | None,
+        typer.Option("--out-dir", help="Output folder. Default: runs/replay/<session>."),
+    ] = None,
+    no_video: Annotated[
+        bool, typer.Option("--no-video", help="Do not write annotated.mp4 (needs no OpenCV).")
+    ] = False,
+    annotated_dir: Annotated[
+        Path | None, typer.Option("--annotated-dir", help="Also save annotated PNG frames here.")
+    ] = None,
+    video_fps: Annotated[
+        float, typer.Option("--video-fps", help="FPS for the annotated replay video.")
+    ] = 10.0,
+    note: Annotated[
+        str | None, typer.Option("--note", help="Optional note stored in summary.json.")
+    ] = None,
+) -> None:
+    """Replay a recorded capture session deterministically."""
+    from sentinel.live.runner import run_replay
+
+    cfg = Config.load(config)
+    target = out_dir if out_dir is not None else Path("runs") / "replay" / session_dir.name
+    try:
+        stats = run_replay(
+            session_dir,
+            cfg,
+            target,
+            annotated_video=not no_video,
+            annotated_dir=annotated_dir,
+            video_fps=video_fps,
+            note=note,
+        )
+    except (FileNotFoundError, ValueError, ImportError, RuntimeError) as exc:
+        console.print(f"[red]replay error:[/red] {exc}")
+        raise typer.Exit(code=1) from exc
+    console.print(
+        f"[green]replay: {stats.frames} frame(s), {stats.tracks} track(s), "
+        f"{stats.alerts} alert(s), {stats.fps:.2f} FPS[/green]"
+    )
+    console.print(f"alerts JSONL: {target / 'alerts.jsonl'}")
+    console.print(f"summary: {target / 'summary.json'}")
+    if not no_video:
+        console.print(f"annotated video: {target / 'annotated.mp4'}")
 
 
 if __name__ == "__main__":  # allow: python -m sentinel.cli

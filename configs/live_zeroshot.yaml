@@ -1,0 +1,44 @@
+# Live Tier-1 placeholder config: zero-shot YOLO-World.
+# The detector sits behind the same interface as trained weights.
+# Real weights: set detector.kind: yolo and detector.model: data/weights/baseline_nano.pt
+
+source:
+  kind: folder
+  path: samples/smoke
+  session: smoke
+  fps: 0.0
+
+detector:
+  kind: yoloworld
+  model: data/weights/yolov8s-worldv2.pt # Ultralytics download; gitignored
+  conf_threshold: 0.25
+  classes:
+    - loose_battery
+    - battery_device
+    - lookalike
+  prompts:
+    loose_battery: battery
+    battery_device: vape
+    lookalike: bottle
+
+tracker:
+  iou_threshold: 0.3 # IoU needed to match a detection to an active track
+  max_age: 30 # drop a track after this many missed frames
+  duplicate_iou: 0.7 # suppress overlapping detections in one frame
+
+verify:
+  enabled: false
+
+policy:
+  false_alarm_budget: 5
+  review_queue_rate_per_minute: 10
+
+eval:
+  n_boot: 2000
+  seed: 0
+  budget_per: 100
+  budgets: [0.5, 1.0, 2.0]
+  thresholds: [0.25, 0.5]
+
+store:
+  path: data/events.sqlite

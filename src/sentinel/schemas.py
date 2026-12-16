@@ -92,6 +92,18 @@ class Track(BaseModel):
         return value
 
 
+class Alert(BaseModel):
+    """One Tier-1 pick alert. One track gives at most one alert."""
+
+    alert_id: int = Field(ge=0)
+    track_id: int = Field(ge=0)
+    frame_id: int = Field(ge=0)
+    timestamp: float = Field(ge=0.0)
+    class_name: ItemType
+    score: float = Field(ge=0.0, le=1.0)
+    bbox: BBox
+
+
 class VerifierOutput(BaseModel):
     """Tier 2 answer. Must validate or be rejected and retried."""
 
@@ -100,6 +112,14 @@ class VerifierOutput(BaseModel):
     evidence_visible: str = Field(description="What is actually visible in the crop, not inferred.")
     confidence: float = Field(ge=0.0, le=1.0)
     reason: str
+
+
+class Tier1Summary(BaseModel):
+    """Counts for one live or replay run."""
+
+    frames: int = Field(ge=0)
+    tracks: int = Field(ge=0)
+    alerts: int = Field(ge=0)
 
 
 class VerdictRecord(BaseModel):

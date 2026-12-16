@@ -118,6 +118,20 @@ class CropConfig(_Section):
     max_side_px: int = Field(default=512, ge=32)
 
 
+class TrackerConfig(_Section):
+    """Tier-1 tracker settings. One track gives at most one alert."""
+
+    iou_threshold: float = Field(default=0.3, gt=0.0, le=1.0)
+    max_age: int = Field(default=30, ge=0)
+    duplicate_iou: float = Field(default=0.7, gt=0.0, le=1.0)
+
+    @model_validator(mode="after")
+    def _tracker_rules(self) -> TrackerConfig:
+        if self.duplicate_iou < self.iou_threshold:
+            raise ValueError("tracker.duplicate_iou must be >= tracker.iou_threshold")
+        return self
+
+
 def default_providers() -> tuple[ProviderConfig, ...]:
     """Starting order groq -> gemini -> ollama. The bench decides the final order."""
     return (
@@ -174,8 +188,32 @@ class VerifyConfig(_Section):
 
 class PolicyConfig(_Section):
     alert_verdicts: tuple[Verdict, ...] = (Verdict.BATTERY_VISIBLE, Verdict.LIKELY_CONTAINS)
-    false_alarm_budget: int = Field(default=5, ge=1)
+    # Operating gauge: alerts per `eval.budget_per` non-hazard items.
+    false_alarm_budget: float = Field(default=5.0, gt=0.0)
     review_queue_rate_per_minute: int = Field(default=10, ge=1)
+
+
+class EvalConfig(_Section):
+    """Evaluation settings. One source of truth for bootstrap and budget units."""
+
+    n_boot: int = Field(default=2000, ge=1)
+    seed: int = 0
+    # False-alert budget unit: alerts on non-hazard items per this many items.
+    budget_per: int = Field(default=100, ge=1)
+    budgets: tuple[float, ...] = (0.5, 1.0, 2.0)
+    thresholds: tuple[float, ...] = (0.25, 0.5)
+
+    @model_validator(mode="after")
+    def _eval_rules(self) -> EvalConfig:
+        if not self.budgets or any(b <= 0 for b in self.budgets):
+            raise ValueError("eval.budgets must be a non-empty list of positive budgets")
+        if len(set(self.budgets)) != len(self.budgets):
+            raise ValueError("eval.budgets must not contain duplicates")
+        if not self.thresholds or any(t < 0 or t > 1 for t in self.thresholds):
+            raise ValueError("eval.thresholds must be a non-empty list of scores in [0, 1]")
+        if len(set(self.thresholds)) != len(self.thresholds):
+            raise ValueError("eval.thresholds must not contain duplicates")
+        return self
 
 
 class StoreConfig(_Section):
@@ -185,8 +223,10 @@ class StoreConfig(_Section):
 class Config(_Section):
     source: SourceConfig = Field(default_factory=SourceConfig)
     detector: DetectorConfig = Field(default_factory=DetectorConfig)
+    tracker: TrackerConfig = Field(default_factory=TrackerConfig)
     verify: VerifyConfig = Field(default_factory=VerifyConfig)
     policy: PolicyConfig = Field(default_factory=PolicyConfig)
+    eval: EvalConfig = Field(default_factory=EvalConfig)
     store: StoreConfig = Field(default_factory=StoreConfig)
 
     @classmethod

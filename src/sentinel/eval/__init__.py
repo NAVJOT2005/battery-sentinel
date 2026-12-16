@@ -18,10 +18,13 @@ from sentinel.eval.manifest import (
     verify_manifest_files,
 )
 from sentinel.eval.metrics import (
+    DEFAULT_BUDGET_PER,
+    DEFAULT_N_BOOT,
     HAZARD_ITEM_TYPES,
     IOU_THRESHOLD,
     ItemScore,
     MetricResult,
+    minimum_resolvable_budget,
     recall_at_budget,
     recall_at_threshold,
     score_frame_items,
@@ -36,6 +39,8 @@ from sentinel.eval.splits import (
 
 __all__ = [
     "DEFAULT_BUDGETS",
+    "DEFAULT_BUDGET_PER",
+    "DEFAULT_N_BOOT",
     "HAZARD_ITEM_TYPES",
     "IOU_THRESHOLD",
     "REPORT_SCHEMA_VERSION",
@@ -52,6 +57,7 @@ __all__ = [
     "evaluate_manifest",
     "hamming",
     "load_manifest",
+    "minimum_resolvable_budget",
     "recall_at_budget",
     "recall_at_threshold",
     "report_to_markdown",

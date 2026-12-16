@@ -22,6 +22,7 @@ from sentinel.eval import (
     dhash_file,
     evaluate_manifest,
     load_manifest,
+    minimum_resolvable_budget,
     recall_at_budget,
     recall_at_threshold,
     report_to_markdown,
@@ -113,39 +114,74 @@ def test_score_frame_items_uses_hazard_class_and_iou() -> None:
 
 
 def test_recall_at_budget_allows_k_false_alerts() -> None:
-    # 200 non-hazards, budget 5 -> floor(5 * 200 / 1000) = 1 allowed alert.
-    # Highest non-hazard score is 0.7; the 2nd is 0.6, so threshold is 0.6 (alert if > 0.6).
-    items = [ItemScore(f"h{i}", True, score) for i, score in enumerate([0.9, 0.4, 0.2])]
-    items += [ItemScore("n0", False, 0.7), ItemScore("n1", False, 0.6)]
-    items += [ItemScore(f"n{i}", False, 0.0) for i in range(2, 200)]
-    result = recall_at_budget(items, 5, n_boot=200, seed=1)
+    # 200 non-hazards, budget 0.5 per 100 -> expected 1.0, floor(0.5 * 200 / 100) = 1
+    # allowed alert. Highest non-hazard score is 0.7; the 2nd is 0.6, so threshold is
+    # 0.6 (alert if > 0.6).
+    items = [ItemScore(f"h{i}", True, score, f"img{i}") for i, score in enumerate([0.9, 0.4, 0.2])]
+    items += [ItemScore("n0", False, 0.7, "img10"), ItemScore("n1", False, 0.6, "img11")]
+    items += [ItemScore(f"n{i}", False, 0.0, f"img{i}") for i in range(2, 200)]
+    result = recall_at_budget(items, 0.5, per=100, n_boot=200, seed=1)
     assert result.available
     assert result.allowed_alerts == 1
+    assert result.expected_alerts == pytest.approx(1.0)
+    assert result.below_resolution is False
+    assert result.warning is None
     assert result.threshold == pytest.approx(0.6)
     assert result.n_hazards == 3
     assert result.n_non_hazards == 200
+    assert result.n_clusters == 200
     assert result.value == pytest.approx(1 / 3)
     assert result.ci_low is not None and result.ci_high is not None
     assert 0.0 <= result.ci_low <= result.value <= result.ci_high <= 1.0
     # deterministic for the same seed
-    again = recall_at_budget(items, 5, n_boot=200, seed=1)
+    again = recall_at_budget(items, 0.5, per=100, n_boot=200, seed=1)
     assert (again.ci_low, again.ci_high) == (result.ci_low, result.ci_high)
 
 
+def test_recall_at_budget_unit_is_configurable() -> None:
+    # Same data and budget value, but per=1000 -> floor(0.5 * 200 / 1000) = 0 allowed.
+    items = [ItemScore("h1", True, 0.9, "a"), ItemScore("h2", True, 0.4, "b")]
+    items += [ItemScore("n0", False, 0.7, "c"), ItemScore("n1", False, 0.6, "d")]
+    items += [ItemScore(f"n{i}", False, 0.0, f"e{i}") for i in range(2, 200)]
+    result = recall_at_budget(items, 0.5, per=1000, n_boot=50, seed=0)
+    assert result.allowed_alerts == 0
+    assert result.expected_alerts == pytest.approx(0.1)
+    assert result.below_resolution is True
+    assert result.warning is not None and "25.00" not in result.warning
+    assert "minimum resolvable budget" in result.warning
+
+
+def test_recall_at_budget_warns_below_resolution() -> None:
+    # 10 non-hazard items, budget 1 per 100 -> 0.1 expected alerts, below 1.
+    items = [ItemScore("h1", True, 0.9, "a")]
+    items += [ItemScore(f"n{i}", False, 0.0, f"n{i}") for i in range(10)]
+    result = recall_at_budget(items, 1.0, per=100, n_boot=50, seed=0)
+    assert result.allowed_alerts == 0
+    assert result.expected_alerts == pytest.approx(0.1)
+    assert result.below_resolution is True
+    assert result.warning is not None
+    assert "fewer than 1" in result.warning
+    assert "10.00" in result.warning
+    assert minimum_resolvable_budget(10, 100) == pytest.approx(10.0)
+    assert minimum_resolvable_budget(0, 100) is None
+    # 235 non-hazard items resolve a budget of about 0.426 per 100.
+    assert minimum_resolvable_budget(235, 100) == pytest.approx(100 / 235)
+
+
 def test_recall_at_budget_is_strict_above_threshold() -> None:
-    # n = 200, budget 5 -> 1 false alert allowed. Non-hazard scores: 0.5, 0.3, rest 0.
+    # n = 200, budget 0.5 per 100 -> 1 false alert allowed. Scores: 0.5, 0.3, rest 0.
     # Threshold = 0.3. A hazard at exactly 0.3 does not alert; 0.31 does.
-    items = [ItemScore("h1", True, 0.3), ItemScore("h2", True, 0.31)]
-    items += [ItemScore("n0", False, 0.5), ItemScore("n1", False, 0.3)]
-    items += [ItemScore(f"n{i}", False, 0.0) for i in range(2, 200)]
-    result = recall_at_budget(items, 5, n_boot=50, seed=0)
+    items = [ItemScore("h1", True, 0.3, "a"), ItemScore("h2", True, 0.31, "b")]
+    items += [ItemScore("n0", False, 0.5, "c"), ItemScore("n1", False, 0.3, "d")]
+    items += [ItemScore(f"n{i}", False, 0.0, f"e{i}") for i in range(2, 200)]
+    result = recall_at_budget(items, 0.5, per=100, n_boot=50, seed=0)
     assert result.threshold == pytest.approx(0.3)
     assert result.value == pytest.approx(0.5)
 
 
 def test_recall_at_budget_unavailable_without_non_hazards() -> None:
-    items = [ItemScore("h1", True, 0.9), ItemScore("h2", True, 0.5)]
-    result = recall_at_budget(items, 5, n_boot=10)
+    items = [ItemScore("h1", True, 0.9, "a"), ItemScore("h2", True, 0.5, "b")]
+    result = recall_at_budget(items, 5.0, per=100, n_boot=10)
     assert not result.available
     assert result.value is None
     assert result.ci_low is None
@@ -154,23 +190,54 @@ def test_recall_at_budget_unavailable_without_non_hazards() -> None:
 
 
 def test_recall_at_budget_unavailable_without_hazards() -> None:
-    result = recall_at_budget([ItemScore("n1", False, 0.2)], 5, n_boot=10)
+    result = recall_at_budget([ItemScore("n1", False, 0.2, "a")], 5.0, per=100, n_boot=10)
     assert not result.available
     assert result.n_non_hazards == 1 and result.n_hazards == 0
 
 
-def test_recall_at_threshold_has_ci() -> None:
+def test_recall_at_budget_rejects_bad_inputs() -> None:
+    with pytest.raises(ValueError, match="budget"):
+        recall_at_budget([ItemScore("h1", True, 0.5, "a")], 0.0)
+    with pytest.raises(ValueError, match="per"):
+        recall_at_budget([ItemScore("h1", True, 0.5, "a")], 1.0, per=0)
+
+
+def test_recall_at_budget_bootstrap_resamples_images_not_boxes() -> None:
+    # Image A holds 10 high-score hazards; images B and C hold one zero-score hazard each.
+    # A box bootstrap would almost always keep at least one high hazard, so its CI would
+    # not reach 0. A cluster bootstrap can miss image A, so the CI lower bound is 0.
+    items = [ItemScore(f"ha{i}", True, 0.9, "imgA") for i in range(10)]
+    items += [ItemScore("hb", True, 0.0, "imgB"), ItemScore("hc", True, 0.0, "imgC")]
+    items += [ItemScore("na", False, 0.0, "imgA"), ItemScore("nb", False, 0.0, "imgB")]
+    result = recall_at_threshold(items, 0.5, n_boot=2000, seed=0)
+    assert result.n_clusters == 3
+    assert result.ci_low == pytest.approx(0.0)
+
+
+def test_recall_at_threshold_has_ci_precision_and_false_alerts() -> None:
     items = [
-        ItemScore("h1", True, 0.9),
-        ItemScore("h2", True, 0.3),
-        ItemScore("n1", False, 0.1),
-        ItemScore("n2", False, 0.0),
+        ItemScore("h1", True, 0.9, "img1"),
+        ItemScore("h2", True, 0.3, "img1"),
+        ItemScore("n1", False, 0.7, "img2"),
+        ItemScore("n2", False, 0.1, "img2"),
+        ItemScore("n3", False, 0.0, "img3"),
     ]
     result = recall_at_threshold(items, 0.5, n_boot=100, seed=0)
     assert result.available
+    assert result.n_clusters == 3
     assert result.value == pytest.approx(0.5)
+    assert result.false_alerts == 1
+    assert result.precision == pytest.approx(0.5)
     assert result.ci_low is not None and result.ci_high is not None
     assert result.ci_low <= result.value <= result.ci_high
+
+
+def test_recall_at_threshold_precision_is_none_without_alerts() -> None:
+    items = [ItemScore("h1", True, 0.1, "a"), ItemScore("n1", False, 0.1, "b")]
+    result = recall_at_threshold(items, 0.5, n_boot=20, seed=0)
+    assert result.value == pytest.approx(0.0)
+    assert result.false_alerts == 0
+    assert result.precision is None
 
 
 # --- manifest --------------------------------------------------------------
@@ -289,6 +356,7 @@ def test_evaluate_manifest_report_contains_metrics_and_n(tmp_path: Path) -> None
         manifest,
         tmp_path,
         _ScriptedDetector(detections),
+        budgets=(5.0,),
         n_boot=50,
         kind="unit",
         detector_meta={"kind": "fake", "model": "fake", "conf_threshold": 0.0},
@@ -299,20 +367,127 @@ def test_evaluate_manifest_report_contains_metrics_and_n(tmp_path: Path) -> None
     assert report["n"]["hazard_items"] == 4
     assert report["n"]["non_hazard_items"] == 4
     assert report["n"]["unmatched_hazard_detections"] == 1
-    assert set(report["metrics"]["recall_at_budget_per_1000"]) == {"1", "5", "10"}
-    budget = report["metrics"]["recall_at_budget_per_1000"]["5"]
+    assert set(report["metrics"]["recall_at_budget"]) == {"5"}
+    budget = report["metrics"]["recall_at_budget"]["5"]
     assert budget["available"]
     assert budget["n_hazards"] == 4 and budget["n_non_hazards"] == 4
+    # n_non_hazards = 4, budget 5 per 100 -> expected 0.2 alerts, below resolution -> 0 allowed.
+    assert budget["expected_alerts"] == pytest.approx(0.2)
+    assert budget["below_resolution"] is True
     assert budget["allowed_alerts"] == 0
-    # n_non_hazards = 4: top non-hazard score is 0.2 -> threshold 0.2 -> 2/4 recalled.
+    # top non-hazard score is 0.2 -> threshold 0.2 -> 2/4 recalled.
     assert budget["value"] == pytest.approx(0.5)
     assert budget["ci_low"] <= budget["value"] <= budget["ci_high"]
     fixed = report["metrics"]["recall_at_threshold"]["0.50"]
     assert fixed["value"] == pytest.approx(0.5)
+    assert fixed["precision"] == pytest.approx(1.0)
+    assert fixed["false_alerts"] == 0
+    assert report["evaluation"]["n_non_hazard"] == 4
+    assert report["evaluation"]["min_resolvable_budget"] == pytest.approx(25.0)
+    assert report["evaluation"]["granularity"] == "image-level"
+    assert "not tracked video" in report["evaluation"]["tracking"]
+    assert report["evaluation"]["n_boot"] == 50
+    assert "image cluster" in report["evaluation"]["bootstrap_unit"]
+    assert report["warnings"] and "fewer than 1" in report["warnings"][0]
     markdown = report_to_markdown(report)
     assert "Recall at false-alarm budget" in markdown
-    assert "| 5 | 0 |" in markdown
+    assert "| 5 * | 0.20 | 0 |" in markdown
     assert "unmatched hazard-class" in markdown
+    assert "n_non_hazard: 4" in markdown
+    assert "Minimum resolvable budget: 25.000" in markdown
+    assert "Bootstrap: 50 resamples" in markdown
+    assert "image cluster" in markdown
+    assert "not tracked video" in markdown
+    assert "fewer than 1" in markdown
+    assert "| 0.50 | 0.500 |" in markdown
+    assert "| 1.000 | 0 | 4 | 4 |" in markdown
+
+
+def test_evaluate_manifest_uses_configured_n_boot_in_report(tmp_path: Path) -> None:
+    path = _write_manifest(
+        tmp_path,
+        [
+            {
+                "image": "img/a.png",
+                "session": "s1",
+                "items": [
+                    _item("h1", "loose_battery", (0, 0, 10, 10)),
+                    _item("n1", "lookalike", (12, 0, 22, 10)),
+                ],
+            }
+        ],
+    )
+    manifest = load_manifest(path)
+    detections = {0: [_detection(ItemType.LOOSE_BATTERY, 0.9, (0, 0, 10, 10))]}
+    report = evaluate_manifest(
+        manifest,
+        tmp_path,
+        _ScriptedDetector(detections),
+        budgets=(1.0,),
+        thresholds=(0.5,),
+        n_boot=1234,
+        seed=7,
+    )
+    assert report["evaluation"]["n_boot"] == 1234
+    assert report["evaluation"]["seed"] == 7
+    markdown = report_to_markdown(report)
+    assert "Bootstrap: 1234 resamples, seed 7" in markdown
+
+
+def test_eval_run_cli_uses_configured_n_boot_and_budget_per(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    frames = []
+    for index in range(2):
+        frames.append(
+            {
+                "image": f"img/f{index}.png",
+                "session": "s1",
+                "items": [
+                    _item(f"h{index}", "loose_battery", (0, 0, 10, 10)),
+                    _item(f"n{index}", "lookalike", (12, 0, 22, 10)),
+                ],
+            }
+        )
+    manifest_path = _write_manifest(tmp_path, frames)
+    config_file = tmp_path / "cfg.yaml"
+    config_file.write_text(
+        "detector:\n  model: fake.pt\neval:\n  n_boot: 432\n  seed: 3\n"
+        "  budget_per: 50\n  budgets: [1.0]\n  thresholds: [0.5]\n"
+        "policy:\n  false_alarm_budget: 2\n",
+        encoding="utf-8",
+    )
+    detections = {
+        0: [_detection(ItemType.LOOSE_BATTERY, 0.9, (0, 0, 10, 10))],
+        1: [_detection(ItemType.LOOSE_BATTERY, 0.9, (0, 0, 10, 10))],
+    }
+    monkeypatch.setattr("sentinel.detect.build_detector", lambda cfg: _ScriptedDetector(detections))
+    out = tmp_path / "report.json"
+    md = tmp_path / "report.md"
+    result = runner.invoke(
+        app,
+        [
+            "eval",
+            "run",
+            "--manifest",
+            str(manifest_path),
+            "--data-root",
+            str(tmp_path),
+            "--out",
+            str(out),
+            "--markdown",
+            str(md),
+            "--config",
+            str(config_file),
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    report = json.loads(out.read_text(encoding="utf-8"))
+    assert report["evaluation"]["n_boot"] == 432
+    assert report["evaluation"]["seed"] == 3
+    assert report["evaluation"]["false_alarm_budget_per"] == 50
+    assert set(report["metrics"]["recall_at_budget"]) == {"1", "2"}
+    assert "Bootstrap: 432 resamples, seed 3" in md.read_text(encoding="utf-8")
 
 
 def test_evaluate_manifest_rejects_synthetic(tmp_path: Path) -> None:

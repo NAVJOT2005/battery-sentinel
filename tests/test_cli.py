@@ -18,6 +18,23 @@ def test_config_check_passes_on_default_config() -> None:
     result = runner.invoke(app, ["config-check", "--config", str(DEFAULT_CONFIG)])
     assert result.exit_code == 0, result.output
     assert "detector.conf_threshold" in result.output
+    assert "eval.n_boot" in result.output
+
+
+def test_startup_check_prints_provider_presence_not_values(monkeypatch, tmp_path: Path) -> None:
+    secret = "gsk_this-value-must-never-print"
+    monkeypatch.delenv("SENTINEL_SKIP_ENV_CHECK", raising=False)
+    monkeypatch.setenv("SENTINEL_CONFIG", str(DEFAULT_CONFIG))
+    monkeypatch.setenv("GROQ_API_KEY", secret)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("SENTINEL_GROQ_MODEL", raising=False)
+    result = runner.invoke(app, ["config-check", "--config", str(DEFAULT_CONFIG)])
+    assert result.exit_code == 0, result.output
+    assert "groq: key=present" in result.output
+    assert "gemini: key=absent" in result.output
+    assert "ollama: key=n/a" in result.output
+    assert secret not in result.output
+    assert "gsk_" not in result.output
 
 
 def test_config_check_fails_on_bad_config(tmp_path: Path) -> None:

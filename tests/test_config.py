@@ -25,7 +25,42 @@ def test_load_default_config() -> None:
     assert cfg.verify.crop.max_side_px == 512
     assert cfg.verify.hedge is False
     assert cfg.policy.false_alarm_budget == 5
+    assert cfg.eval.n_boot == 2000
+    assert cfg.eval.seed == 0
+    assert cfg.eval.budget_per == 100
+    assert cfg.eval.budgets == (0.5, 1.0, 2.0)
+    assert cfg.eval.thresholds == (0.25, 0.5)
+    assert cfg.tracker.iou_threshold == pytest.approx(0.3)
+    assert cfg.tracker.max_age == 30
+    assert cfg.tracker.duplicate_iou == pytest.approx(0.7)
     assert cfg.store.path == "data/events.sqlite"
+
+
+def test_tracker_config_validation() -> None:
+    with pytest.raises(ValidationError, match="duplicate_iou"):
+        Config.model_validate({"tracker": {"iou_threshold": 0.5, "duplicate_iou": 0.4}})
+    with pytest.raises(ValidationError):
+        Config.model_validate({"tracker": {"max_age": -1}})
+    with pytest.raises(ValidationError):
+        Config.model_validate({"tracker": {"iou_threshold": 0.0}})
+
+
+def test_eval_config_validation() -> None:
+    default = Config()
+    assert default.eval.n_boot == 2000
+    assert default.eval.budget_per == 100
+    with pytest.raises(ValidationError, match="budgets"):
+        Config.model_validate({"eval": {"budgets": []}})
+    with pytest.raises(ValidationError, match="budgets"):
+        Config.model_validate({"eval": {"budgets": [1.0, 1.0]}})
+    with pytest.raises(ValidationError, match="budgets"):
+        Config.model_validate({"eval": {"budgets": [0.0]}})
+    with pytest.raises(ValidationError, match="thresholds"):
+        Config.model_validate({"eval": {"thresholds": [1.5]}})
+    with pytest.raises(ValidationError):
+        Config.model_validate({"eval": {"budget_per": 0}})
+    with pytest.raises(ValidationError):
+        Config.model_validate({"eval": {"n_boot": 0}})
 
 
 def test_missing_file_raises() -> None:

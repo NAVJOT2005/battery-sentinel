@@ -24,4 +24,11 @@ verify:
   enabled: false
 
 policy:
-  false_alarm_budget: 5
+  false_alarm_budget: 5 # alerts per eval.budget_per (100) non-hazard items
+
+eval:
+  n_boot: 2000
+  seed: 0
+  budget_per: 100
+  budgets: [0.5, 1.0, 2.0]
+  thresholds: [0.25, 0.5]

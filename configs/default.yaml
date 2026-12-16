@@ -19,13 +19,19 @@ detector:
     - lookalike
   prompts: {} # only for kind: yoloworld, keyed by class name
 
+tracker:
+  iou_threshold: 0.3 # IoU needed to match a detection to an active track
+  max_age: 30 # drop a track after this many missed frames
+  duplicate_iou: 0.7 # suppress overlapping detections in one frame
+
 verify:
   enabled: false
   # A track is sent to the verifier when its best score falls inside this band.
   trigger_low: 0.45
   trigger_high: 0.75
-  # Order is a starting hypothesis: groq -> gemini -> ollama.
-  # Run `sentinel bench-providers` and set the order and timeouts from measured results.
+  # Cloud providers stay first: groq -> gemini -> ollama. Ollama is a slow
+  # last-resort fallback only. Run `sentinel bench-providers` (P3) and set
+  # timeouts from measured results; keep the cloud providers first.
   # Rate limits start low: use the lowest reported limit until console limits are confirmed.
   providers:
     - name: groq
@@ -67,8 +73,15 @@ policy:
   alert_verdicts:
     - battery_visible
     - likely_contains
-  false_alarm_budget: 5 # alerts per 1000 non-hazard items (default gauge)
+  false_alarm_budget: 5 # alerts per eval.budget_per non-hazard items (default gauge)
   review_queue_rate_per_minute: 10
+
+eval:
+  n_boot: 2000 # bootstrap resamples; the report prints this value
+  seed: 0
+  budget_per: 100 # false-alert budget unit: alerts per this many non-hazard items
+  budgets: [0.5, 1.0, 2.0] # budget points to report; policy.false_alarm_budget is added
+  thresholds: [0.25, 0.5] # fixed confidence thresholds to report
 
 store:
   path: data/events.sqlite
