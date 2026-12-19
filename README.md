@@ -1,5 +1,7 @@
 # Battery Sentinel
 
+[![CI](https://github.com/NAVJOT2005/battery-sentinel/actions/workflows/ci.yml/badge.svg)](https://github.com/NAVJOT2005/battery-sentinel/actions/workflows/ci.yml)
+
 Battery Sentinel is a two-tier vision system for a waste conveyor. It finds
 lithium batteries and battery-containing items (vapes, singing cards, toys,
 earbud cases, power banks), says **inspect** when it cannot tell, and publishes
@@ -167,7 +169,8 @@ src/sentinel/
   eval/         manifest, metrics, cluster bootstrap, dedupe, splits, harness
   cli.py        Typer + Rich command line
 scripts/        capture.py, prelabel.py, train.py, export_model.py,
-                make_samples.py, make_smoke_set.py, fetch_public_eval.py
+                make_samples.py, make_smoke_set.py, fetch_public_eval.py,
+                check.ps1, check.sh (same checks as CI)
 notebooks/      train_colab.ipynb (train, export, download)
 docs/           DATA.md (safety, phone checklist, labelling, manifests), REMOTE.md
 eval/           manifests/ (hashed), reports/ (committed results)
