@@ -231,3 +231,39 @@ untracked and gitignored. No logs, transcripts, databases or weight files are
 tracked. The user will rotate the keys; never ask for a key in chat. Every CLI
 startup prints which providers have a key present and which model env var is
 set or unset. It never prints a value (`sentinel.envcheck`).
+
+## D20 — P3 verifier: routing, queue, cache, prompt and guardrails
+
+The verifier lives in `sentinel.verify`. The prompt is a versioned file
+(`sentinel/verify/prompts/verify_v1.txt`); its SHA-256 is part of the cache key
+together with the crop hash, provider name and model. Changing the prompt
+invalidates old cache entries. Providers are called with crops only (PNG,
+long side <= `verify.crop.max_side_px`), temperature 0, short enum output, one
+repair retry on invalid JSON/schema text, and no same-provider retry on 429,
+timeout or HTTP error. Failover follows the configured order (cloud first,
+Ollama last). A per-provider token bucket uses `rpm`; a circuit breaker opens
+after `breaker.failures` consecutive failures for `breaker.cooldown_s`, then
+allows one probe. If every provider fails the verdict is `inspect` with reason
+`provider_unavailable`. Guardrails: `battery_visible` needs non-empty
+`evidence_visible`; a `clear` verdict against a detector score >=
+`verify.trigger_high` becomes `inspect`.
+
+`VerifyQueue` runs a bounded worker off the frame loop (`live.max_queue`).
+`submit` and `poll` never block. Inspect-band tracks (`trigger_low <= score <
+trigger_high`) raise a provisional `inspect` event at once, are verified once
+per track, and re-verify only on a crop change with score gain >= 0.1. When the
+queue is full the oldest low-priority task is dropped and logged; if all tasks
+are high priority the incoming task is dropped and logged. Priority is the
+upper vs lower half of the inspect band. `time_to_verdict_ms` (detection frame
+to verdict) is stored per event and reported per provider in the bench. With
+`verify.enabled: true`, live/replay writes `verify_events.jsonl`.
+
+`sentinel bench-providers` sends fixed crops (public external battery boxes plus
+up to 15 photos from gitignored `samples/bench_own/`) to every configured
+provider and writes latency, time-to-verdict, schema-valid, error and 429 rates
+to `eval/reports/`. It reports no accuracy numbers from proxy crops. Fixtures
+record provider, model, timestamp, prompt hash, crop hash and raw reply; tests
+and CI replay them only. On 19 December 2026 the local `.env` keys were rejected
+(Groq 403, Gemini 401) and model env vars were blank, so the committed bench
+report has `not_configured` rows and no latency numbers. No live calls are made
+in tests or CI.

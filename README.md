@@ -8,12 +8,15 @@ its own accuracy from a committed evaluation report.
 Theme Track: waste reduction, sorting and recycling. The waste problem is the
 point. Crushed batteries start fires in collection vehicles and sorting plants.
 
-**Status: P2 live Tier 1.** The eval harness, detector adapter, Tier-1 tracker,
-live/replay commands, capture and prelabel tools exist. The live detector is a
-zero-shot YOLO-World placeholder behind the detector interface; trained weights
-drop in through config. Own capture is not done yet, so the repository has a
-public external proxy baseline only. That baseline is not a claim about
-own-capture accuracy. Known limits are in `LIMITATIONS.md`.
+**Status: P3 verifier.** The eval harness, detector adapter, Tier-1 tracker,
+live/replay commands, capture and prelabel tools, and the Tier-2 verifier
+(prompt, provider router, breaker, cache, non-blocking worker queue, fixture
+replay, `bench-providers`) exist. The live detector is a zero-shot YOLO-World
+placeholder behind the detector interface; trained weights drop in through
+config. Own capture is not done yet, so the repository has a public external
+proxy baseline only. That baseline is not a claim about own-capture accuracy.
+No live provider numbers exist yet: keys were rejected and model env vars were
+blank on 19 December 2026. Known limits are in `LIMITATIONS.md`.
 
 ## Install (Python 3.11)
 
@@ -68,6 +71,32 @@ the same session give byte-identical `alerts.jsonl` and `summary.json`.
 One track gives at most one alert. To use trained weights, set
 `detector.kind: yolo` and `detector.model: data/weights/baseline_nano.pt` in a
 config. No code change is needed.
+
+Speed knobs in config: `live.stride` (process every Nth frame),
+`live.imgsz` (detector input size) and `live.max_queue` (verifier queue bound).
+Measured CPU speed for the placeholder YOLO-World-s is in
+`eval/reports/live_speed_v0.json`. Tracker motion results at measured FPS are in
+`eval/reports/tracker_motion_v0.json` (synthetic, perfect detector).
+
+Tier 2 verifier:
+
+```bash
+# Send fixed crops to every configured provider (live calls, uses .env)
+sentinel bench-providers -c configs/default.yaml \
+  --out eval/reports/bench_providers_v0.json \
+  --markdown eval/reports/bench_providers_v0.md
+```
+
+The bench uses battery crops from the public dataset plus up to 15 phone photos
+from `samples/bench_own/` (gitignored). It reports latency, time-to-verdict,
+schema-valid rate, error rate and 429 rate only. It never reports accuracy from
+proxy crops. Set the model env vars and keys in `.env` first. With
+`verify.enabled: true`, inspect-band tracks in `live run`/`live replay` raise a
+provisional `inspect` at once and update when a verdict arrives, off the frame
+loop. Tests and CI use fake providers and recorded fixtures only.
+
+Only crops are sent, never full frames. Free-tier Gemini may use inputs to
+improve Google products; do not send sensitive images.
 
 ## Capture, prelabel and training
 
@@ -132,8 +161,9 @@ src/sentinel/
   envcheck.py   startup provider key/model presence check (never values)
   sources/      webcam.py, video.py, folder.py behind one interface
   detect/       detector interface, YOLO adapter, class-name check
-  track/        IoU tracker, duplicate suppression, track ids
-  live/         Tier-1 engine, rendering, live run, deterministic replay
+  track/        tracker (IoU + velocity prediction/centre gate), motion bench, metrics
+  live/         Tier-1 engine, rendering, contact sheet, live run, deterministic replay
+  verify/       prompt, crops, providers, router, breaker, cache, queue, fixtures, bench
   eval/         manifest, metrics, cluster bootstrap, dedupe, splits, harness
   cli.py        Typer + Rich command line
 scripts/        capture.py, prelabel.py, train.py, export_model.py,
@@ -147,7 +177,7 @@ requirements.lock  pinned dev dependencies with hashes
 LIMITATIONS.md  limits and single-instance class table
 ```
 
-Planned: `verify/`, `policy/`, `store/`, `server/`.
+Planned: `policy/`, `store/`, `server/`.
 
 ## Notes
 

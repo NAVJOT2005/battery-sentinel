@@ -19,7 +19,7 @@ from sentinel.detect.base import Detector
 from sentinel.eval.manifest import sha256_file
 from sentinel.live.engine import FrameResult, Tier1Engine
 from sentinel.live.render import annotate_frame, write_contact_sheet, write_frame_pngs, write_video
-from sentinel.schemas import Alert
+from sentinel.schemas import Alert, InspectEvent
 from sentinel.sources import FolderSource, build_source
 from sentinel.track.tracker import IouTracker
 
@@ -44,7 +44,10 @@ def _make_detector(config: Config) -> Detector:
 
 
 def build_engine(
-    config: Config, detector: Detector, alert_threshold: float | None = None
+    config: Config,
+    detector: Detector,
+    alert_threshold: float | None = None,
+    verify_queue: Any | None = None,
 ) -> Tier1Engine:
     tracker = IouTracker(
         iou_threshold=config.tracker.iou_threshold,
@@ -53,7 +56,37 @@ def build_engine(
         center_gate=config.tracker.center_gate,
     )
     threshold = config.detector.conf_threshold if alert_threshold is None else alert_threshold
+    if verify_queue is not None:
+        return Tier1Engine(
+            detector,
+            alert_threshold=threshold,
+            tracker=tracker,
+            verify_queue=verify_queue,
+            trigger_low=config.verify.trigger_low,
+            trigger_high=config.verify.trigger_high,
+            crop_max_side_px=config.verify.crop.max_side_px,
+        )
     return Tier1Engine(detector, alert_threshold=threshold, tracker=tracker)
+
+
+def _maybe_verify_queue(config: Config, verify_queue: Any | None) -> tuple[Any | None, bool]:
+    """Return (queue, created_here). Builds a live queue only when verify.enabled."""
+    if verify_queue is not None:
+        return verify_queue, False
+    if not config.verify.enabled:
+        return None, False
+    from sentinel.envcheck import load_env_file
+    from sentinel.verify import build_verify_queue_from_config
+
+    load_env_file(".env")
+    queue, _info = build_verify_queue_from_config(config)
+    return queue, queue is not None
+
+
+def _write_verify_events(events: list[InspectEvent], path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    lines = [json.dumps(event.model_dump(mode="json"), sort_keys=True) for event in events]
+    path.write_text(("\n".join(lines) + "\n") if lines else "", encoding="utf-8")
 
 
 def detector_meta(config: Config) -> dict[str, Any]:
@@ -144,8 +177,14 @@ def run_replay(
     contact_sheet: str | Path | None = None,
     video_fps: float = 10.0,
     note: str | None = None,
+    verify_queue: Any | None = None,
 ) -> RunStats:
-    """Replay a recorded session folder deterministically."""
+    """Replay a recorded session folder deterministically.
+
+    With no verifier queue the output files are byte-identical across runs.
+    With verification enabled, ``verify_events.jsonl`` holds wall-clock latency
+    fields and is not part of the deterministic summary.
+    """
     session_path = Path(session_dir)
     images_dir = session_path / "images"
     if not images_dir.is_dir():
@@ -153,12 +192,18 @@ def run_replay(
     output = Path(out_dir)
     output.mkdir(parents=True, exist_ok=True)
     active_detector = detector if detector is not None else _make_detector(config)
-    engine = build_engine(config, active_detector)
+    queue, created_queue = _maybe_verify_queue(config, verify_queue)
+    engine = build_engine(config, active_detector, verify_queue=queue)
     source = FolderSource(images_dir, session=session_path.name)
     want_annotated = annotated_video or annotated_dir is not None or contact_sheet is not None
     count, alerts, annotated, elapsed = _run_frames(
         source.frames(), engine, annotate=want_annotated, stride=config.live.stride
     )
+    if queue is not None:
+        engine.drain_verify()
+        _write_verify_events(engine.verify_events, output / "verify_events.jsonl")
+        if created_queue:
+            queue.close()
     summary = _summary(config, count, len(engine.tracker.history()), alerts, "live_tier1_replay")
     summary["session"] = session_path.name
     if note:
@@ -201,10 +246,12 @@ def run_live(
     contact_sheet: str | Path | None = None,
     show: bool = False,
     max_frames: int | None = None,
+    verify_queue: Any | None = None,
 ) -> RunStats:
     """Run Tier 1 on the configured source (webcam, video or folder)."""
     active_detector = detector if detector is not None else _make_detector(config)
-    engine = build_engine(config, active_detector)
+    queue, created_queue = _maybe_verify_queue(config, verify_queue)
+    engine = build_engine(config, active_detector, verify_queue=queue)
     want_annotated = (
         show or out_video is not None or annotated_dir is not None or contact_sheet is not None
     )
@@ -240,6 +287,14 @@ def run_live(
     elapsed = time.perf_counter() - started
     if cv2 is not None:
         cv2.destroyAllWindows()
+    if queue is not None:
+        engine.drain_verify()
+        if out_events is not None:
+            _write_verify_events(
+                engine.verify_events, Path(out_events).with_name("verify_events.jsonl")
+            )
+        if created_queue:
+            queue.close()
     summary = _summary(config, count, len(engine.tracker.history()), alerts, "live_tier1_run")
     summary["source"] = {"kind": config.source.kind, "session": config.source.session}
     if out_events is not None:

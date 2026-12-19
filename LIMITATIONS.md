@@ -50,8 +50,13 @@ count by hand and update this table.
   budget below `100 / n_non_hazard` is below the resolution of the data; reports
   print a warning and the minimum resolvable budget.
 - Precision and false-alert counts at fixed thresholds are item-level only.
-- The P2 tracker is covered by unit tests and replay determinism, but has no
-  accuracy or tracking metric on own capture yet.
+- The tracker is covered by unit tests, replay determinism and a synthetic
+  motion bench (`eval/reports/tracker_motion_v0.json`). That bench uses a
+  perfect detector and moving items, not own-capture video. Add the same
+  metrics (ID switches, fragmentation, alerts per true item) to a report once
+  real phone video with ground truth exists.
+- The live speed report (`eval/reports/live_speed_v0.json`) measures the
+  placeholder zero-shot YOLO-World-s on CPU, not trained nano weights.
 
 ## Hardware and latency limits
 
@@ -62,14 +67,32 @@ count by hand and update this table.
   nano weights and ONNX/OpenVINO FPS are not measured yet.
 - No live camera test was run in this environment. Replay uses recorded frames.
 
-## Provider and Tier-2 limits (until P3 lands)
+## Provider and Tier-2 limits (P3)
 
-- Tier 2 verification (`verify/`) is not implemented yet. `bench-providers`,
-  routing, breaker, cache and fixture replay are P3 work.
-- Cloud keys were pasted into a chat earlier. The user will rotate them.
-  Model name env vars are not set yet. Local Ollama is not installed or verified.
-- Ollama, if used, is a slow last-resort fallback only; cloud providers stay
-  first.
+- The verifier is implemented: versioned prompt (`verify_v1`), crop-only
+  requests, per-provider token bucket, circuit breaker, cache keyed by crop
+  hash + prompt hash + provider + model, one repair retry on invalid JSON,
+  guardrails, non-blocking worker queue with drop policy, fixture replay and
+  `sentinel bench-providers`. Tests use fake providers and fixtures only.
+- **No live provider numbers yet.** On 19 December 2026 the keys in local
+  `.env` were rejected (Groq HTTP 403, Gemini HTTP 401) and the model name env
+  vars (`SENTINEL_GROQ_MODEL`, `SENTINEL_GEMINI_MODEL`, `SENTINEL_OLLAMA_MODEL`)
+  were blank. `eval/reports/bench_providers_v0.json` therefore marks every
+  provider `not_configured` and has no latency, time-to-verdict or
+  schema-valid numbers. Re-run the bench after rotating keys and setting model
+  env vars; do not type numbers by hand.
+- Local Ollama is not installed or verified. If used, it is a slow last-resort
+  fallback only; cloud providers stay first.
+- The verifier does not claim to see fully enclosed batteries. It classifies
+  only what is visible in the crop and returns `inspect` when unsure.
+
+## Privacy limits
+
+- Only crops are sent to a provider, never full frames.
+- Free-tier Gemini may use inputs (including crops) to improve Google products.
+  Do not send sensitive images or personal data through a free tier.
+- Keys and model names stay in `.env` (gitignored) and config env var names.
+  Logs and reports never contain keys.
 
 ## Safety limits for capture
 

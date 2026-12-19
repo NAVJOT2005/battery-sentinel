@@ -8,6 +8,7 @@ project brief so the SQLite log, the dashboard and the eval harness agree.
 from __future__ import annotations
 
 from enum import StrEnum
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -112,6 +113,32 @@ class VerifierOutput(BaseModel):
     evidence_visible: str = Field(description="What is actually visible in the crop, not inferred.")
     confidence: float = Field(ge=0.0, le=1.0)
     reason: str
+
+
+class InspectEvent(BaseModel):
+    """An inspect-band event: provisional at detection, final when a verdict arrives.
+
+    ``time_to_verdict_ms`` is measured from the detection frame to the final
+    verdict. One event is logged per transition.
+    """
+
+    track_id: int = Field(ge=0)
+    frame_id: int = Field(ge=0)
+    timestamp: float = Field(ge=0.0)
+    status: Literal["provisional", "final"]
+    verdict: Verdict
+    item_type: ItemType = ItemType.UNKNOWN
+    evidence_visible: str = ""
+    confidence: float = Field(default=0.0, ge=0.0, le=1.0)
+    reason: str = ""
+    detector_score: float = Field(default=0.0, ge=0.0, le=1.0)
+    detector_class: ItemType = ItemType.UNKNOWN
+    provider_used: str = ""
+    model: str = ""
+    latency_ms: float = Field(default=0.0, ge=0.0)
+    time_to_verdict_ms: float = Field(default=0.0, ge=0.0)
+    cache_hit: bool = False
+    guardrail: str | None = None
 
 
 class Tier1Summary(BaseModel):

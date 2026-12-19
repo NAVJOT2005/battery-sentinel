@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "kind": "bench_providers",
+  "recorded_at": "2026-12-19T16:57:10+00:00",
+  "prompt_version": "verify_v1",
+  "prompt_sha256": "56a16ecf0386430227b3c232f59ef01106391a5d798856e307817034c1ad9b3b",
+  "note": "Latency, time-to-verdict and schema validity only. No accuracy numbers: public proxy crops and phone photos are not an accuracy evaluation.",
+  "providers": [
+    {
+      "name": "groq",
+      "model": null,
+      "status": "not_configured",
+      "note": "model env SENTINEL_GROQ_MODEL is not set",
+      "timeout_s": null,
+      "rpm": null,
+      "n_crops": 0,
+      "n_attempted": 0,
+      "n_responses": 0,
+      "latency_ms_p50": null,
+      "latency_ms_p95": null,
+      "time_to_verdict_ms_p50": null,
+      "time_to_verdict_ms_p95": null,
+      "schema_valid": 0,
+      "schema_valid_rate": null,
+      "final_schema_valid": 0,
+      "final_schema_valid_rate": null,
+      "error_rate": null,
+      "rate_limited_429_rate": null,
+      "errors": {
+        "timeout": 0,
+        "rate_limited": 0,
+        "http_error": 0,
+        "schema_invalid": 0,
+        "other": 0
+      },
+      "repair_retries": 0,
+      "repaired_valid": 0
+    },
+    {
+      "name": "gemini",
+      "model": null,
+      "status": "not_configured",
+      "note": "model env SENTINEL_GEMINI_MODEL is not set",
+      "timeout_s": null,
+      "rpm": null,
+      "n_crops": 0,
+      "n_attempted": 0,
+      "n_responses": 0,
+      "latency_ms_p50": null,
+      "latency_ms_p95": null,
+      "time_to_verdict_ms_p50": null,
+      "time_to_verdict_ms_p95": null,
+      "schema_valid": 0,
+      "schema_valid_rate": null,
+      "final_schema_valid": 0,
+      "final_schema_valid_rate": null,
+      "error_rate": null,
+      "rate_limited_429_rate": null,
+      "errors": {
+        "timeout": 0,
+        "rate_limited": 0,
+        "http_error": 0,
+        "schema_invalid": 0,
+        "other": 0
+      },
+      "repair_retries": 0,
+      "repaired_valid": 0
+    },
+    {
+      "name": "ollama",
+      "model": null,
+      "status": "not_configured",
+      "note": "model env SENTINEL_OLLAMA_MODEL is not set",
+      "timeout_s": null,
+      "rpm": null,
+      "n_crops": 0,
+      "n_attempted": 0,
+      "n_responses": 0,
+      "latency_ms_p50": null,
+      "latency_ms_p95": null,
+      "time_to_verdict_ms_p50": null,
+      "time_to_verdict_ms_p95": null,
+      "schema_valid": 0,
+      "schema_valid_rate": null,
+      "final_schema_valid": 0,
+      "final_schema_valid_rate": null,
+      "error_rate": null,
+      "rate_limited_429_rate": null,
+      "errors": {
+        "timeout": 0,
+        "rate_limited": 0,
+        "http_error": 0,
+        "schema_invalid": 0,
+        "other": 0
+      },
+      "repair_retries": 0,
+      "repaired_valid": 0
+    }
+  ],
+  "crops": {
+    "public_external": 12,
+    "own_photos": 0,
+    "own_dir": "samples/bench_own",
+    "public_manifest": "eval\\manifests\\public_external_v0.json",
+    "notes": [
+      "own photo folder missing (samples\\bench_own): 0 own crops"
+    ],
+    "crop_ids": [
+      "public:dataset/val/images/00000968.jpg:val-00000968-00",
+      "public:dataset/val/images/00000969.jpg:val-00000969-00",
+      "public:dataset/val/images/00000970.jpg:val-00000970-00",
+      "public:dataset/val/images/00000970.jpg:val-00000970-01",
+      "public:dataset/val/images/00000970.jpg:val-00000970-02",
+      "public:dataset/val/images/00000971.jpg:val-00000971-00",
+      "public:dataset/val/images/00000971.jpg:val-00000971-01",
+      "public:dataset/val/images/00000971.jpg:val-00000971-02",
+      "public:dataset/val/images/00000972.jpg:val-00000972-00",
+      "public:dataset/val/images/00000972.jpg:val-00000972-01",
+      "public:dataset/val/images/00000973.jpg:val-00000973-00",
+      "public:dataset/val/images/00000974.jpg:val-00000974-00"
+    ]
+  }
+}

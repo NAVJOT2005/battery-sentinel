@@ -7,10 +7,43 @@ prints a value, so a log or terminal capture cannot leak a secret.
 from __future__ import annotations
 
 import os
-from collections.abc import Mapping
+from collections.abc import Mapping, MutableMapping
 from dataclasses import dataclass
+from pathlib import Path
 
 from sentinel.config import Config
+
+
+def load_env_file(
+    path: str | Path = ".env", environ: MutableMapping[str, str] | None = None
+) -> list[str]:
+    """Read KEY=VALUE lines into the environment without overriding set values.
+
+    Used by explicit live commands (bench, live verify). Returns the names that
+    were set. Values are never printed or logged.
+    """
+    source = Path(path)
+    if not source.is_file():
+        return []
+    target: MutableMapping[str, str] = os.environ if environ is None else environ
+    loaded: list[str] = []
+    for line in source.read_text(encoding="utf-8").splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#") or "=" not in stripped:
+            continue
+        key, _, value = stripped.partition("=")
+        key = key.strip()
+        if key.startswith("export "):
+            key = key[len("export ") :].strip()
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+            value = value[1:-1]
+        if not key or not value:
+            continue
+        if not (target.get(key) or "").strip():
+            target[key] = value
+            loaded.append(key)
+    return loaded
 
 
 @dataclass(frozen=True)

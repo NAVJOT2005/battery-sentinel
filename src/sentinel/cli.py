@@ -12,7 +12,7 @@ from rich.table import Table
 
 from sentinel import __version__
 from sentinel.config import Config
-from sentinel.envcheck import format_provider_env_status, provider_env_status
+from sentinel.envcheck import format_provider_env_status, load_env_file, provider_env_status
 from sentinel.eval.manifest import sha256_file
 from sentinel.sources import build_source
 
@@ -376,6 +376,143 @@ def live_replay(
     console.print(f"summary: {target / 'summary.json'}")
     if not no_video:
         console.print(f"annotated video: {target / 'annotated.mp4'}")
+
+
+@app.command("bench-providers")
+def bench_providers(
+    config: Annotated[Path, typer.Option("--config", "-c", help="Path to a YAML config.")] = (
+        DEFAULT_CONFIG
+    ),
+    public_manifest: Annotated[
+        Path,
+        typer.Option("--public-manifest", help="Committed public manifest with item boxes."),
+    ] = Path("eval/manifests/public_external_v0.json"),
+    data_root: Annotated[
+        Path,
+        typer.Option(
+            "--data-root", help="Folder that public manifest image paths are relative to."
+        ),
+    ] = Path("data/external/battery_dice_toycars"),
+    own_dir: Annotated[
+        Path,
+        typer.Option("--own-dir", help="Folder with own phone photos (crops as whole photos)."),
+    ] = Path("samples/bench_own"),
+    public_crops: Annotated[
+        int, typer.Option("--public-crops", help="How many public battery crops to use.")
+    ] = 12,
+    own_limit: Annotated[
+        int, typer.Option("--own-limit", help="How many own phone photos to use.")
+    ] = 15,
+    out: Annotated[Path, typer.Option("--out", help="Bench report JSON path.")] = Path(
+        "eval/reports/bench_providers_v0.json"
+    ),
+    markdown: Annotated[
+        Path | None, typer.Option("--markdown", help="Also write a Markdown summary here.")
+    ] = None,
+    save_fixtures: Annotated[
+        Path | None,
+        typer.Option("--save-fixtures", help="Write recorded provider replies as JSONL fixtures."),
+    ] = None,
+    only: Annotated[
+        str | None,
+        typer.Option("--only", help="Comma-separated provider names to bench (default: all)."),
+    ] = None,
+) -> None:
+    """Send fixed crops to every configured provider; report latency and schema validity."""
+    import json
+
+    from sentinel.verify.bench import bench_to_markdown, run_bench, select_bench_crops
+    from sentinel.verify.fixtures import write_fixtures
+    from sentinel.verify.prompt import PromptTemplate
+    from sentinel.verify.providers import build_provider_clients
+
+    cfg = Config.load(config)
+    load_env_file(".env")
+    clients, skipped = build_provider_clients(cfg.verify)
+    if only:
+        wanted = {item.strip() for item in only.split(",") if item.strip()}
+        clients = [client for client in clients if client.name in wanted]
+        skipped = [item for item in skipped if item["name"] in wanted]
+    prompt = PromptTemplate.load()
+    try:
+        crops, crops_summary = select_bench_crops(
+            public_manifest,
+            data_root,
+            own_dir,
+            public_limit=public_crops,
+            own_limit=own_limit,
+            max_side_px=cfg.verify.crop.max_side_px,
+        )
+    except FileNotFoundError as exc:
+        console.print(f"[red]bench error:[/red] {exc}")
+        raise typer.Exit(code=1) from exc
+    if not crops:
+        console.print("[red]bench error:[/red] no crops available (check data root and own dir)")
+        raise typer.Exit(code=1)
+    report, entries = run_bench(
+        clients,
+        skipped,
+        crops,
+        prompt,
+        retries=cfg.verify.retries,
+    )
+    report["crops"] = crops_summary
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    if markdown is not None:
+        markdown.parent.mkdir(parents=True, exist_ok=True)
+        markdown.write_text(bench_to_markdown(report, crops_summary), encoding="utf-8")
+    if save_fixtures is not None:
+        write_fixtures(entries, save_fixtures)
+    table = Table(title=f"provider bench: {len(crops)} crops", header_style="bold")
+    for column in (
+        "provider",
+        "model",
+        "status",
+        "n",
+        "p50 ms",
+        "p95 ms",
+        "ttv p50",
+        "ttv p95",
+        "schema",
+        "error",
+        "429",
+    ):
+        table.add_column(
+            column, justify="right" if column not in ("provider", "model", "status") else "left"
+        )
+
+    def _cell(value: object, digits: int = 1) -> str:
+        if value is None:
+            return "n/a"
+        if isinstance(value, float):
+            return f"{value:.{digits}f}"
+        return str(value)
+
+    for row in report["providers"]:
+        table.add_row(
+            str(row["name"]),
+            str(row["model"] or "n/a"),
+            str(row["status"]),
+            _cell(row["n_responses"]),
+            _cell(row["latency_ms_p50"]),
+            _cell(row["latency_ms_p95"]),
+            _cell(row["time_to_verdict_ms_p50"]),
+            _cell(row["time_to_verdict_ms_p95"]),
+            _cell(row["schema_valid_rate"], 3),
+            _cell(row["error_rate"], 3),
+            _cell(row["rate_limited_429_rate"], 3),
+        )
+    console.print(table)
+    for row in report["providers"]:
+        if row.get("note"):
+            console.print(f"{row['name']}: {row['note']}")
+    public_n = crops_summary["public_external"]
+    own_n = crops_summary["own_photos"]
+    console.print(
+        f"[green]bench report written:[/green] {out} (public crops {public_n}, own photos {own_n})"
+    )
+    console.print("Latency and schema validity only. No accuracy numbers.")
 
 
 if __name__ == "__main__":  # allow: python -m sentinel.cli

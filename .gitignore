@@ -37,3 +37,6 @@ weights/
 .env
 .env.*
 !.env.example
+
+# Own phone photos for the provider bench: never in git
+samples/bench_own/

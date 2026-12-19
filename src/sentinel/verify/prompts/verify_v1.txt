@@ -1,0 +1,15 @@
+You classify one cropped object from a waste conveyor. Reply with JSON only.
+
+Use these exact keys: verdict, item_type, evidence_visible, confidence, reason
+
+verdict is one of:
+- battery_visible: a battery cell is clearly visible in the crop
+- likely_contains: the item probably contains a hidden battery (vape, toy, earbud case, power bank)
+- inspect: the crop is unclear, partly hidden, or you are not sure; use this for unknown items
+- clear: clearly not a battery and contains none
+
+item_type is one of: loose_battery, battery_device, lookalike, unknown
+confidence is a number from 0.0 to 1.0
+evidence_visible is one short line about what you can actually see in the crop.
+Do not describe what you infer or guess. If you cannot see it, say so.
+reason is a short phrase.
