@@ -67,6 +67,14 @@ class ProviderClient(ABC):
     def complete(self, request: PromptRequest) -> str:
         """Send one prompt and crop. Raise ProviderError subclasses on failure."""
 
+    def ping_text(self) -> str:
+        """Send one minimal text-only call (no image). Used by provider-check."""
+        raise ProviderError(f"{self.name}: text-only check is not supported")
+
+    def list_models(self) -> list[str]:
+        """Return model IDs the provider lists for this key/host."""
+        raise ProviderError(f"{self.name}: listing models is not supported")
+
     def warm(self) -> None:  # noqa: B027  # pragma: no cover - optional
         """Warm the provider (Ollama keeps the model loaded)."""
 
@@ -148,6 +156,32 @@ class _HttpClient(ProviderClient):
             raise ProviderError(f"{self.name}: reply is not a JSON object")
         return data
 
+    def _get(self, path: str, headers: Mapping[str, str]) -> dict[str, Any]:
+        conn = self._connection()
+        try:
+            conn.request("GET", f"{self._base_path}{path}", headers=dict(headers))
+            response = conn.getresponse()
+            raw = response.read()
+            status = response.status
+        except TimeoutError as exc:
+            self._drop_connection()
+            raise ProviderTimeout(f"{self.name}: timeout after {self.timeout_s:.1f}s") from exc
+        except (OSError, http.client.HTTPException) as exc:
+            self._drop_connection()
+            raise ProviderError(f"{self.name}: connection error") from exc
+        if status == 429:
+            self._drop_connection()
+            raise ProviderRateLimited(f"{self.name}: HTTP 429")
+        if status >= 400:
+            raise ProviderHttpError(f"{self.name}: HTTP {status}", status_code=status)
+        try:
+            data = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise ProviderError(f"{self.name}: reply is not JSON") from exc
+        if not isinstance(data, dict):
+            raise ProviderError(f"{self.name}: reply is not a JSON object")
+        return data
+
     def close(self) -> None:
         self._drop_connection()
 
@@ -196,6 +230,29 @@ class GroqClient(_HttpClient):
         except (KeyError, IndexError, TypeError) as exc:
             raise ProviderError(f"{self.name}: reply has no message content") from exc
 
+    def _auth_headers(self) -> dict[str, str]:
+        return {"Authorization": f"Bearer {self._api_key}"}
+
+    def ping_text(self) -> str:
+        payload = {
+            "model": self.model,
+            "temperature": 0,
+            "max_tokens": 5,
+            "messages": [{"role": "user", "content": "Reply with OK."}],
+        }
+        data = self._post("/openai/v1/chat/completions", self._auth_headers(), payload)
+        try:
+            return str(data["choices"][0]["message"]["content"])
+        except (KeyError, IndexError, TypeError) as exc:
+            raise ProviderError(f"{self.name}: reply has no message content") from exc
+
+    def list_models(self) -> list[str]:
+        data = self._get("/openai/v1/models", self._auth_headers())
+        items = data.get("data", [])
+        if not isinstance(items, list):
+            raise ProviderError(f"{self.name}: model list has an unexpected shape")
+        return sorted(str(item["id"]) for item in items if isinstance(item, dict) and "id" in item)
+
 
 class GeminiClient(_HttpClient):
     """Google Gemini generateContent with an inline PNG crop."""
@@ -241,6 +298,37 @@ class GeminiClient(_HttpClient):
         if not text.strip():
             raise ProviderError(f"{self.name}: reply text is empty")
         return text
+
+    def ping_text(self) -> str:
+        payload = {
+            "contents": [{"role": "user", "parts": [{"text": "Reply with OK."}]}],
+            "generationConfig": {"temperature": 0, "maxOutputTokens": 5},
+        }
+        model = quote(self.model, safe="")
+        key = quote(self._api_key, safe="")
+        data = self._post(f"/v1beta/models/{model}:generateContent?key={key}", {}, payload)
+        try:
+            parts = data["candidates"][0]["content"]["parts"]
+            text = "".join(str(part.get("text", "")) for part in parts)
+        except (KeyError, IndexError, TypeError) as exc:
+            raise ProviderError(f"{self.name}: reply has no text part") from exc
+        if not text.strip():
+            raise ProviderError(f"{self.name}: reply text is empty")
+        return text
+
+    def list_models(self) -> list[str]:
+        key = quote(self._api_key, safe="")
+        data = self._get(f"/v1beta/models?key={key}", {})
+        items = data.get("models", [])
+        if not isinstance(items, list):
+            raise ProviderError(f"{self.name}: model list has an unexpected shape")
+        names: list[str] = []
+        for item in items:
+            if not isinstance(item, dict) or "name" not in item:
+                continue
+            name = str(item["name"])
+            names.append(name[len("models/") :] if name.startswith("models/") else name)
+        return sorted(names)
 
 
 class OllamaClient(_HttpClient):
@@ -299,6 +387,29 @@ class OllamaClient(_HttpClient):
         payload = {"model": self.model, "keep_alive": self.keep_alive}
         self._post("/api/generate", {}, payload)
 
+    def ping_text(self) -> str:
+        payload = {
+            "model": self.model,
+            "prompt": "Reply with OK.",
+            "stream": False,
+            "keep_alive": self.keep_alive,
+            "options": {"temperature": 0, "num_predict": 5},
+        }
+        data = self._post("/api/generate", {}, payload)
+        try:
+            return str(data["response"])
+        except (KeyError, TypeError) as exc:
+            raise ProviderError(f"{self.name}: reply has no response text") from exc
+
+    def list_models(self) -> list[str]:
+        data = self._get("/api/tags", {})
+        items = data.get("models", [])
+        if not isinstance(items, list):
+            raise ProviderError(f"{self.name}: model list has an unexpected shape")
+        return sorted(
+            str(item["name"]) for item in items if isinstance(item, dict) and "name" in item
+        )
+
 
 class ClaudeClient(_HttpClient):
     """Anthropic Messages API (optional provider)."""
@@ -347,6 +458,35 @@ class ClaudeClient(_HttpClient):
         if not text.strip():
             raise ProviderError(f"{self.name}: reply text is empty")
         return text
+
+    def _headers(self) -> dict[str, str]:
+        return {"x-api-key": self._api_key, "anthropic-version": "2023-06-01"}
+
+    def ping_text(self) -> str:
+        payload = {
+            "model": self.model,
+            "max_tokens": 5,
+            "temperature": 0,
+            "messages": [{"role": "user", "content": "Reply with OK."}],
+        }
+        data = self._post("/v1/messages", self._headers(), payload)
+        try:
+            parts = data["content"]
+            text = "".join(
+                str(part.get("text", "")) for part in parts if part.get("type") == "text"
+            )
+        except (KeyError, TypeError) as exc:
+            raise ProviderError(f"{self.name}: reply has no text part") from exc
+        if not text.strip():
+            raise ProviderError(f"{self.name}: reply text is empty")
+        return text
+
+    def list_models(self) -> list[str]:
+        data = self._get("/v1/models", self._headers())
+        items = data.get("data", [])
+        if not isinstance(items, list):
+            raise ProviderError(f"{self.name}: model list has an unexpected shape")
+        return sorted(str(item["id"]) for item in items if isinstance(item, dict) and "id" in item)
 
 
 def build_provider_clients(

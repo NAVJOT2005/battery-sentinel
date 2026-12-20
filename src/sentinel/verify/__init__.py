@@ -9,6 +9,7 @@ from typing import Any
 
 from sentinel.config import Config
 from sentinel.verify.cache import CacheStore, cache_key
+from sentinel.verify.check import ProviderCheckRow, run_provider_check
 from sentinel.verify.crop import Crop, crop_from_image, extract_crop
 from sentinel.verify.fixtures import (
     FixtureClient,
@@ -92,6 +93,7 @@ __all__ = [
     "OllamaClient",
     "PromptRequest",
     "PromptTemplate",
+    "ProviderCheckRow",
     "ProviderClient",
     "ProviderError",
     "ProviderHttpError",
@@ -112,5 +114,6 @@ __all__ = [
     "extract_crop",
     "load_fixtures",
     "parse_verifier_output",
+    "run_provider_check",
     "write_fixtures",
 ]

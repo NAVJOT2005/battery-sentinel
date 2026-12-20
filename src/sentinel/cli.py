@@ -379,6 +379,50 @@ def live_replay(
         console.print(f"annotated video: {target / 'annotated.mp4'}")
 
 
+@app.command("provider-check")
+def provider_check(
+    config: Annotated[Path, typer.Option("--config", "-c", help="Path to a YAML config.")] = (
+        DEFAULT_CONFIG
+    ),
+    list_models: Annotated[
+        bool,
+        typer.Option("--list-models", help="Also print the model IDs each provider lists."),
+    ] = False,
+    only: Annotated[
+        str | None,
+        typer.Option("--only", help="Comma-separated provider names to check (default: all)."),
+    ] = None,
+) -> None:
+    """One minimal text-only call per provider. Prints status class and a hint, never a key."""
+    from sentinel.verify.check import run_provider_check
+
+    cfg = Config.load(config)
+    load_env_file(".env")
+    wanted = None
+    if only:
+        wanted = {item.strip() for item in only.split(",") if item.strip()}
+    rows = run_provider_check(cfg.verify, list_models=list_models, only=wanted)
+    table = Table(title="provider check (text only, no image)", header_style="bold")
+    table.add_column("provider")
+    table.add_column("model")
+    table.add_column("status")
+    table.add_column("hint")
+    if list_models:
+        table.add_column("model IDs")
+    for row in rows:
+        cells = [row.name, row.model or "n/a", row.status, row.hint]
+        if list_models:
+            shown = ", ".join(row.models[:20]) if row.models else "n/a"
+            if len(row.models) > 20:
+                shown += f" (+{len(row.models) - 20} more)"
+            cells.append(shown)
+        table.add_row(*cells)
+    console.print(table)
+    console.print(
+        "Keys are never printed. Status classes: ok, 401, 403, 429, timeout, error, not_configured."
+    )
+
+
 @app.command("bench-providers")
 def bench_providers(
     config: Annotated[Path, typer.Option("--config", "-c", help="Path to a YAML config.")] = (
