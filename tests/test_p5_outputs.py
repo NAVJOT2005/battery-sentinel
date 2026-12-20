@@ -6,9 +6,8 @@ from pathlib import Path
 
 from PIL import Image
 from rich.console import Console
-from typer.testing import CliRunner
 
-from sentinel.cli import app
+from cli_helper import run_cli
 from sentinel.config import Config
 from sentinel.detect.base import Detector
 from sentinel.eval.ablation import (
@@ -32,7 +31,6 @@ from sentinel.schemas import (
     Verdict,
 )
 
-runner = CliRunner()
 BOX = BBox(x1=2.0, y1=2.0, x2=14.0, y2=14.0)
 
 
@@ -199,7 +197,7 @@ def test_html_report_renders_committed_reports_and_escapes(tmp_path: Path) -> No
 
 def test_eval_html_cli_writes_file(tmp_path: Path) -> None:
     out = tmp_path / "report.html"
-    result = runner.invoke(app, ["eval", "html", "--out", str(out)])
+    result = run_cli(["eval", "html", "--out", str(out)])
     assert result.exit_code == 0, result.output
     text = out.read_text(encoding="utf-8")
     assert "Battery Sentinel evaluation report" in text

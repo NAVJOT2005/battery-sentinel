@@ -898,10 +898,8 @@ def test_load_env_file_sets_missing_values_only(tmp_path: Path) -> None:
 
 
 def test_bench_cli_help_runs_without_live_calls() -> None:
-    from typer.testing import CliRunner
+    from cli_helper import run_cli
 
-    from sentinel.cli import app
-
-    result = CliRunner().invoke(app, ["bench-providers", "--help"])
+    result = run_cli(["bench-providers", "--help"])
     assert result.exit_code == 0, result.output
     assert "bench" in result.output.lower()

@@ -14,4 +14,5 @@ fi
 
 "$PY" -m ruff check .
 "$PY" -m ruff format --check .
-"$PY" -m pytest
+# CI sets these; Typer/Rich change colour and wrapping when it sees them.
+CI=true GITHUB_ACTIONS=true "$PY" -m pytest

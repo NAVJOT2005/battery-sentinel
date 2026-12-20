@@ -1,8 +1,6 @@
 from __future__ import annotations
 
-from typer.testing import CliRunner
-
-from sentinel.cli import app
+from cli_helper import run_cli
 from sentinel.config import ProviderConfig, VerifyConfig
 from sentinel.verify.check import classify_provider_error, run_provider_check
 from sentinel.verify.providers import (
@@ -13,8 +11,6 @@ from sentinel.verify.providers import (
     ProviderRateLimited,
     ProviderTimeout,
 )
-
-runner = CliRunner()
 
 
 class _FakeCheckClient(ProviderClient):
@@ -186,6 +182,6 @@ def test_provider_check_only_filters_providers() -> None:
 
 
 def test_provider_check_cli_help_runs_without_live_calls() -> None:
-    result = runner.invoke(app, ["provider-check", "--help"])
+    result = run_cli(["provider-check", "--help"])
     assert result.exit_code == 0, result.output
     assert "--list-models" in result.output

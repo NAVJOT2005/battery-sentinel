@@ -6,8 +6,10 @@ writing uses OpenCV (the ``vision`` extra).
 
 from __future__ import annotations
 
+import sys
 from collections.abc import Iterable
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -44,8 +46,26 @@ def annotate_frame(image: np.ndarray, result: FrameResult) -> np.ndarray:
     return np.asarray(canvas)
 
 
+def _open_writer(cv2: Any, target: Path, fps: float, width: int, height: int) -> Any:
+    """Open an MP4 writer: H.264 (avc1) first, then MPEG-4 (mp4v)."""
+    candidates: list[tuple[int, str]] = []
+    if sys.platform == "win32" and hasattr(cv2, "CAP_MSMF"):
+        # Windows Media Foundation writes H.264 without the OpenH264 DLL.
+        candidates.append((cv2.CAP_MSMF, "avc1"))
+    candidates.append((cv2.CAP_ANY, "avc1"))
+    candidates.append((cv2.CAP_ANY, "mp4v"))
+    for backend, name in candidates:
+        writer = cv2.VideoWriter(
+            str(target), backend, cv2.VideoWriter_fourcc(*name), float(fps), (width, height)
+        )
+        if writer.isOpened():
+            return writer
+        writer.release()
+    return None
+
+
 def write_video(frames: Iterable[np.ndarray], path: str | Path, fps: float = 10.0) -> Path:
-    """Write RGB frames to an MP4 file with OpenCV."""
+    """Write RGB frames to an MP4 file with OpenCV (H.264 when available)."""
     try:
         import cv2
     except ImportError as exc:  # pragma: no cover - depends on the environment
@@ -59,9 +79,8 @@ def write_video(frames: Iterable[np.ndarray], path: str | Path, fps: float = 10.
         for frame in frames:
             if writer is None:
                 height, width = int(frame.shape[0]), int(frame.shape[1])
-                fourcc = cv2.VideoWriter_fourcc(*"mp4v")
-                writer = cv2.VideoWriter(str(target), fourcc, float(fps), (width, height))
-                if not writer.isOpened():
+                writer = _open_writer(cv2, target, fps, width, height)
+                if writer is None:
                     raise OSError(f"could not open video writer for {target}")
             writer.write(cv2.cvtColor(frame, cv2.COLOR_RGB2BGR))
     finally:

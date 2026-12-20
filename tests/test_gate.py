@@ -5,9 +5,8 @@ import json
 from pathlib import Path
 
 import numpy as np
-from typer.testing import CliRunner
 
-from sentinel.cli import app
+from cli_helper import run_cli
 from sentinel.eval.gate import (
     gate_recall,
     gate_schema_validity,
@@ -24,7 +23,6 @@ BASELINE = ROOT / "eval" / "baselines" / "main.json"
 CANDIDATE = ROOT / "eval" / "reports" / "baseline_public_v0.json"
 FIXTURES = ROOT / "eval" / "fixtures" / "verify" / "replay_smoke.jsonl"
 SMOKE = ROOT / "samples" / "smoke"
-runner = CliRunner()
 VALID_REPLY = json.dumps(
     {
         "verdict": "battery_visible",
@@ -132,17 +130,14 @@ def test_gate_fails_when_smoke_set_changes(tmp_path: Path) -> None:
 
 
 def test_gate_cli_passes_and_fails_with_exit_codes(tmp_path: Path) -> None:
-    result = runner.invoke(app, ["gate"])
+    result = run_cli(["gate"])
     assert result.exit_code == 0, result.output
     assert "gate passed" in result.output
     candidate = tmp_path / "degraded.json"
     degraded = json.loads(CANDIDATE.read_text(encoding="utf-8"))
     degraded["metrics"]["recall_at_budget"]["5"]["value"] = 0.0
     candidate.write_text(json.dumps(degraded), encoding="utf-8")
-    failed = runner.invoke(
-        app,
-        ["gate", "--candidate", str(candidate), "--fixtures", str(FIXTURES)],
-    )
+    failed = run_cli(["gate", "--candidate", str(candidate), "--fixtures", str(FIXTURES)])
     assert failed.exit_code == 1
     assert "gate failed" in failed.output
     assert "recall_gate" in failed.output

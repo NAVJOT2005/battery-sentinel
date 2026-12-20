@@ -6,9 +6,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 from PIL import Image
-from typer.testing import CliRunner
 
-from sentinel.cli import app
+from cli_helper import run_cli
 from sentinel.eval.ablation import (
     HeldOutItem,
     VerifierVerdict,
@@ -24,7 +23,6 @@ from sentinel.verify.crop import extract_crop
 from sentinel.verify.prompt import PromptTemplate
 from sentinel.verify.router import VerifyOutcome
 
-runner = CliRunner()
 VALID_REPLY = json.dumps(
     {
         "verdict": "battery_visible",
@@ -352,8 +350,7 @@ def test_ablation_untested_report_and_markdown() -> None:
 def test_eval_ablation_cli_writes_untested_report_without_provider(tmp_path: Path) -> None:
     out = tmp_path / "ablation.json"
     markdown = tmp_path / "ablation.md"
-    result = runner.invoke(
-        app,
+    result = run_cli(
         [
             "eval",
             "ablation",

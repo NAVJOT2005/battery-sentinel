@@ -6,9 +6,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 from PIL import Image
-from typer.testing import CliRunner
 
-from sentinel.cli import app
+from cli_helper import run_cli
 from sentinel.eval.manifest import sha256_file
 from sentinel.schemas import BBox
 from sentinel.verify.bench import (
@@ -22,7 +21,6 @@ from sentinel.verify.crop import extract_crop
 from sentinel.verify.prompt import PromptTemplate
 from sentinel.verify.providers import PromptRequest, ProviderClient, ProviderHttpError
 
-runner = CliRunner()
 VALID_REPLY = json.dumps(
     {
         "verdict": "battery_visible",
@@ -161,8 +159,7 @@ def test_select_bench_crops_fills_to_min_calls_with_own_first(tmp_path: Path) ->
 def test_bench_cli_refuses_fewer_than_min_calls(tmp_path: Path) -> None:
     manifest_path, data_root = _manifest(tmp_path, frames=1, items_per_frame=1)
     out = tmp_path / "bench.json"
-    result = runner.invoke(
-        app,
+    result = run_cli(
         [
             "bench-providers",
             "--public-manifest",

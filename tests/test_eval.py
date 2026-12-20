@@ -6,9 +6,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 from PIL import Image
-from typer.testing import CliRunner
 
-from sentinel.cli import app
+from cli_helper import run_cli
 from sentinel.detect.base import Detector
 from sentinel.eval import (
     DatasetIntegrityError,
@@ -37,7 +36,6 @@ from sentinel.eval.metrics import (
 )
 from sentinel.schemas import BBox, Detection, ItemType
 
-runner = CliRunner()
 CLASSES = ("loose_battery", "battery_device", "lookalike")
 
 
@@ -464,8 +462,7 @@ def test_eval_run_cli_uses_configured_n_boot_and_budget_per(
     monkeypatch.setattr("sentinel.detect.build_detector", lambda cfg: _ScriptedDetector(detections))
     out = tmp_path / "report.json"
     md = tmp_path / "report.md"
-    result = runner.invoke(
-        app,
+    result = run_cli(
         [
             "eval",
             "run",
@@ -528,8 +525,7 @@ def test_eval_run_cli_rejects_synthetic_manifest(tmp_path: Path) -> None:
     )
     config_file = tmp_path / "cfg.yaml"
     config_file.write_text("detector:\n  model: fake.pt\n", encoding="utf-8")
-    result = runner.invoke(
-        app,
+    result = run_cli(
         [
             "eval",
             "run",

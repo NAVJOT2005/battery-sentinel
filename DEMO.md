@@ -5,34 +5,46 @@ All commands run from the repository root. Use the vision env
 `.venv-vision\Scripts\python -m sentinel.cli ...`). Every shot has a replay or
 file backup that needs no camera, no network and no API key.
 
-**Deadline:** the exact deadline time and timezone were not given in the brief
-or the chat, so no clock time is written here. **Latest time to start recording
-= deadline minus 90 minutes.** That leaves 30 minutes to record/edit and 60
-minutes for upload, README check and buffer. Fill in the real deadline before
-recording.
+**Deadline:** Monday 21 December 2026, 10:30 IST (UTC+5:30).
+**Latest time to start recording:** Monday 21 December 2026, 07:30 IST
+(deadline minus 3 hours). That leaves time to record and edit, upload the
+video, wait for YouTube processing, check the README and fill the form.
 
-## Before recording (T-90 min)
+Feature freeze is Sunday 20 December, 12:00 IST. Record the demo on Sunday
+afternoon or evening if you can; 07:30 IST on Monday is the hard latest start.
+The backup run below changes no code, so it is allowed after the freeze.
 
-Run the backup folder once so every shot has a file ready:
+## Before recording (T-3 h = 07:30 IST Monday)
+
+Run the backup folder once so every shot has a file ready. The demo replay
+uses 12 real battery photos from the public val set, because the synthetic
+smoke frames raise 0 alerts:
 
 ```bash
 .venv-vision/Scripts/python -m sentinel.cli config-check -c configs/default.yaml
-.venv-vision/Scripts/python -m sentinel.cli live run -c configs/live_zeroshot.yaml \
-  --out-video runs/demo_backup/annotated.mp4 \
-  --out-events runs/demo_backup/alerts.jsonl \
-  --out-summary runs/demo_backup/summary.json --console-view
+.venv/Scripts/python scripts/public_replay_session.py \
+  --manifest eval/manifests/public_external_v0.json \
+  --data-root data/external/battery_dice_toycars \
+  --out runs/public_battery_session --limit 12
+.venv-vision/Scripts/python -m sentinel.cli live replay \
+  --session-dir runs/public_battery_session -c configs/live_zeroshot.yaml \
+  --out-dir runs/demo_backup_public --video-fps 2 \
+  --contact-sheet runs/demo_backup_public/contact_sheet.png --console-view
 .venv/Scripts/python -m sentinel.cli eval html --out eval/reports/eval_report.html
 .venv/Scripts/python -m sentinel.cli gate
 .venv/Scripts/python scripts/render_readme_results.py --root . --readme README.md --check
 ```
 
-This needs `data/weights/yolov8s-worldv2.pt` (gitignored). The live run uses
-the 50 synthetic smoke frames in `samples/smoke`; the zero-shot placeholder
-measured 0 alerts on those frames at threshold 0.25. That is expected: the
-smoke set is synthetic and only checks the pipeline. Keep these ready:
+This needs `data/weights/yolov8s-worldv2.pt` and the public images in
+`data/external/battery_dice_toycars` (both gitignored). Measured on 20 December
+2026: the replay reads 12 frames, tracks 2 items, raises 2 alerts (loose_battery,
+scores 0.31 and 0.39), runs at about 0.67 FPS on CPU, and writes a 6-second
+H.264 `annotated.mp4`. The smoke run `live run -c configs/live_zeroshot.yaml`
+raises 0 alerts on the 50 synthetic frames; that is expected and only checks
+the pipeline. Keep these ready:
 
-- `runs/demo_backup/annotated.mp4`, `alerts.jsonl`, `review_queue.jsonl`,
-  `summary.json`
+- `runs/demo_backup_public/annotated.mp4`, `alerts.jsonl`, `review_queue.jsonl`,
+  `summary.json`, `contact_sheet.png`
 - `eval/reports/p2_replay_zeroshot_demo_alerts.jsonl` (2 committed alerts on 12
   public val frames, zero-shot placeholder)
 - `eval/reports/eval_report.html`
@@ -40,7 +52,7 @@ smoke set is synthetic and only checks the pipeline. Keep these ready:
 - `eval/reports/h1_ablation_v0.md`
 - `README.md` results table
 
-If the live run fails (weights missing), skip it and use the committed
+If the replay fails (weights or public images missing), use the committed
 `eval/reports/p2_replay_zeroshot_demo_alerts.jsonl` and `eval_report.html`.
 
 ## Shot list
@@ -55,38 +67,40 @@ Show: README top section and the Results table.
 
 Backup: static screen of `README.md` results table.
 
-### Shot 2 — 0:20–0:50 — Tier 1 run with annotated video (30 s)
+### Shot 2 — 0:20–0:50 — Tier 1 replay with annotated video (30 s)
 
 ```bash
-.venv-vision/Scripts/python -m sentinel.cli live run -c configs/live_zeroshot.yaml \
-  --out-video runs/demo_backup/annotated.mp4 \
-  --out-events runs/demo_backup/alerts.jsonl --console-view
+.venv-vision/Scripts/python -m sentinel.cli live replay \
+  --session-dir runs/public_battery_session -c configs/live_zeroshot.yaml \
+  --out-dir runs/demo_backup_public --video-fps 2 \
+  --contact-sheet runs/demo_backup_public/contact_sheet.png --console-view
 ```
 
-Show: terminal output (FPS, output paths), Rich tables if anything is tracked,
-and `runs/demo_backup/annotated.mp4`.
+Show: terminal output (frames, tracks, alerts, FPS, output paths), and
+`runs/demo_backup_public/annotated.mp4` or `contact_sheet.png`. Red boxes with
+`ALERT` labels show the 2 alert tracks on real battery photos.
 
-Say: the placeholder detector is zero-shot YOLO-World on CPU. It raises 0
-alerts on the 50 synthetic smoke frames; the committed P2 replay on 12 public
-val frames raised 2 alerts.
+Say: the placeholder detector is zero-shot YOLO-World on CPU. It reads 12 real
+battery photos from the public val set and raises 2 alerts at 0.67 FPS. On the
+50 synthetic smoke frames it raises 0 alerts; those frames only check the
+pipeline.
 
-Backup: play `runs/demo_backup/annotated.mp4` and show
-`eval/reports/p2_replay_zeroshot_demo_alerts.jsonl`.
+Backup: play `runs/demo_backup_public/annotated.mp4` and show
+`runs/demo_backup_public/alerts.jsonl`.
 
-### Shot 3 — 0:50–1:15 — Alerts, review queue and replay (25 s)
+### Shot 3 — 0:50–1:15 — Alerts and review queue (25 s)
 
 ```bash
-cat eval/reports/p2_replay_zeroshot_demo_alerts.jsonl
-cat runs/demo_backup/review_queue.jsonl
+cat runs/demo_backup_public/alerts.jsonl
+cat runs/demo_backup_public/review_queue.jsonl
 ```
 
 Say: one track gives at most one alert. The review queue is JSONL: Tier-1
 alerts, final `inspect` verdicts, and inspect-band tracks with no verdict in
-time. On the smoke frames it is empty, so show the format from the tests or
-`tests/test_p5_outputs.py`. Replay of a recorded session writes the same files
-deterministically.
+time. Here it has the 2 Tier-1 alerts, one line each. Replay of a recorded
+session writes the same files deterministically.
 
-Backup: show both JSONL files; if the review queue is empty, show the committed
+Backup: show both JSONL files, or the committed
 `eval/reports/p2_replay_zeroshot_demo_alerts.jsonl` and the fields
 `kind` / `priority` / `verdict`.
 
@@ -138,7 +152,7 @@ occlusion curve. Limits are in `LIMITATIONS.md`.
 
 Backup: static screen of the README "What next" section and `LIMITATIONS.md`.
 
-## After recording (deadline minus 60 min at latest)
+## After recording (finish upload and checks by 09:30 IST Monday at the latest)
 
 1. Check the video length is 2:30 or less and the audio is clear.
 2. Fill the submission form and upload the video and repository link.

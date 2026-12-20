@@ -113,8 +113,11 @@ before scoring.
 
 Assumption: deadline 21 December at end of day, local time, and 5 working days
 at 8 hours per day = 40 hours. The deadline time/timezone and hours per day
-were blank in the review message, so these are assumed values. If the real
-deadline time or hours differ, scale the table.
+were blank in the review message, so these were assumed values. The user later
+confirmed the real deadline: Monday 21 December 2026, 10:30 IST (UTC+5:30).
+The earlier plan assumed a late-day deadline; with 10:30 IST the upload must be
+done before Monday morning ends, so recording moves to Sunday 20 December. D22
+has the confirmed backwards plan.
 
 Day 1 is 16 December. Day 4 is 19 December. Feature freeze is at the end of
 day 4. Day 5 morning (20 December, 08:00–12:00) is demo recording, write-up and
@@ -272,8 +275,9 @@ in tests or CI.
 
 ## D21 — Compressed schedule, P3 follow-ups and P4-SLIM
 
-Schedule: deadline 21 December at the time given by the user; 19 December is
-Saturday; feature freeze Sunday midday; Monday morning is upload only. Review
+Schedule: deadline Monday 21 December 2026, 10:30 IST (UTC+5:30); 19 December is
+Saturday; feature freeze Sunday midday (12:00 IST); Monday morning is upload
+only. Review
 stop after P4-SLIM, then P5-SLIM, then P6 EARLY. Cut order stays: label export,
 tracker polish, sliced inference.
 
@@ -360,6 +364,36 @@ committed reports only, `--update` and `--check`), `docs/theme-statement.md`
 with measured numbers, `DEMO.md` (2:30 shot list with exact commands and replay
 backup per shot), README with what/how/next, run in two commands and limits.
 
-Deadline: the exact time and timezone were not given in the brief or chat.
-DEMO.md plans backwards with "latest recording start = deadline minus 90
-minutes" and asks for the real deadline to be filled in.
+Deadline (confirmed by the user, 20 December 2026): Monday 21 December 2026,
+10:30 IST (UTC+5:30). Backwards plan, written into DEMO.md:
+- Feature freeze: Sunday 20 December, 12:00 IST.
+- Backup run, README check, gate, HTML report: Sunday afternoon or evening.
+- Latest recording start: Monday 21 December, 07:30 IST (deadline minus 3
+  hours), changed from 90 minutes after review: upload and YouTube processing
+  need more time. 07:30-08:00 record and edit, 08:00-10:30 upload, YouTube
+  processing, checks, buffer.
+- Record the demo on Sunday afternoon or evening if possible; recording on
+  Monday morning is allowed only as a fallback, before the upload.
+- Monday morning after the upload is done: no code or content changes.
+
+## D23 — CI colour fix, plain commits and demo replay
+
+- CI red on 8faec70: `test_provider_check_cli_help_runs_without_live_calls`
+  failed on both operating systems. With `CI=true` and `GITHUB_ACTIONS=true`
+  Typer/Rich writes ANSI colour codes into help text, and the codes split the
+  `--list-models` string. Fix: `tests/cli_helper.py` runs the CLI with
+  `NO_COLOR=1`, `TERM=dumb`, `COLUMNS=200`, `_TYPER_FORCE_DISABLE_TERMINAL=1`
+  and strips ANSI codes before assertions. All CLI tests use it.
+  `scripts/check.sh` and `scripts/check.ps1` now set `CI=true` and
+  `GITHUB_ACTIONS=true` for pytest. Full suite: 202 passed under those
+  variables on Python 3.11.
+- Commits: plain messages only. No tool names, trailers, emoji or
+  "Generated with" lines. No tool config files are tracked.
+- Demo: the live run on synthetic smoke frames raises 0 alerts, so the demo
+  replay now uses 12 real battery photos from the public val set
+  (`scripts/public_replay_session.py` builds `runs/public_battery_session`).
+  Measured 20 December 2026: 12 frames, 2 tracks, 2 alerts (loose_battery,
+  0.31 and 0.39), 0.66 FPS, 2 review-queue lines. The annotated MP4 writer now
+  tries H.264 (`avc1`) first and falls back to MPEG-4 (`mp4v`); on Windows it
+  uses the Media Foundation backend. Output file: 565,789 bytes, 12 frames at
+  2 FPS (6 s), H.264 (`avcC` box present).

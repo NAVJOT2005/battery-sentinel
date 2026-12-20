@@ -17,6 +17,7 @@ import capture  # noqa: E402
 import export_model  # noqa: E402
 import prelabel  # noqa: E402
 import prep_public_yolo  # noqa: E402
+import public_replay_session  # noqa: E402
 import train  # noqa: E402
 
 from sentinel.detect.base import Detector  # noqa: E402
@@ -314,3 +315,59 @@ def test_prelabel_session_rejects_missing_images(tmp_path: Path) -> None:
         prelabel.prelabel_session(tmp_path, _FakeDetector(), CLASSES)
     with pytest.raises(FileNotFoundError):
         prelabel.prelabel_session(tmp_path / "nope", _FakeDetector(), CLASSES)
+
+
+# --- public replay session -------------------------------------------------
+
+
+def test_public_replay_session_copies_only_battery_frames(tmp_path: Path) -> None:
+    manifest = {
+        "frames": [
+            {"image": "dataset/val/images/a.jpg", "items": [{"cls": "lookalike"}]},
+            {"image": "dataset/val/images/b.jpg", "items": [{"cls": "loose_battery"}]},
+            {"image": "dataset/val/images/c.jpg", "items": [{"cls": "loose_battery"}]},
+        ]
+    }
+    manifest_path = tmp_path / "manifest.json"
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    data_root = tmp_path / "data"
+    (data_root / "dataset" / "val" / "images").mkdir(parents=True)
+    for name in ("a", "b", "c"):
+        (data_root / "dataset" / "val" / "images" / f"{name}.jpg").write_bytes(b"img")
+    written = public_replay_session.build_session(
+        manifest_path, data_root, tmp_path / "session", limit=5
+    )
+    assert [path.name for path in written] == ["000_b.jpg", "001_c.jpg"]
+    meta = json.loads((tmp_path / "session" / "session.json").read_text(encoding="utf-8"))
+    assert meta["frames"] == ["dataset/val/images/b.jpg", "dataset/val/images/c.jpg"]
+    limited = public_replay_session.select_battery_frames(manifest, 1)
+    assert [frame["image"] for frame in limited] == ["dataset/val/images/b.jpg"]
+
+
+def test_public_replay_session_reports_bad_input(tmp_path: Path) -> None:
+    empty = tmp_path / "manifest.json"
+    empty.write_text(json.dumps({"frames": [{"image": "x.jpg", "items": []}]}), encoding="utf-8")
+    assert (
+        public_replay_session.main(
+            ["--manifest", str(empty), "--data-root", str(tmp_path), "--out", str(tmp_path / "s")]
+        )
+        == 1
+    )
+    manifest = tmp_path / "ok.json"
+    manifest.write_text(
+        json.dumps({"frames": [{"image": "x.jpg", "items": [{"cls": "loose_battery"}]}]}),
+        encoding="utf-8",
+    )
+    assert (
+        public_replay_session.main(
+            [
+                "--manifest",
+                str(manifest),
+                "--data-root",
+                str(tmp_path),
+                "--out",
+                str(tmp_path / "s"),
+            ]
+        )
+        == 1
+    )

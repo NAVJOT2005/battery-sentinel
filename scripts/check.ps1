@@ -16,5 +16,8 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 & $python -m ruff format --check .
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+# CI sets these; Typer/Rich change colour and wrapping when it sees them.
+$env:CI = "true"
+$env:GITHUB_ACTIONS = "true"
 & $python -m pytest
 exit $LASTEXITCODE
