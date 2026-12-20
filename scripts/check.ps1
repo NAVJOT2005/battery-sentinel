@@ -1,4 +1,4 @@
-# Run the same checks as CI (.github/workflows/ci.yml) locally.
+# Run the same commands as CI (.github/workflows/ci.yml), in the same order.
 # Usage: powershell -ExecutionPolicy Bypass -File scripts/check.ps1
 $ErrorActionPreference = "Stop"
 Set-Location (Split-Path -Parent $PSScriptRoot)
@@ -10,14 +10,20 @@ if (Test-Path ".venv\Scripts\python.exe") {
     $python = ".venv/bin/python"
 }
 
-& $python -m ruff check .
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+function Invoke-Step {
+    param([string[]]$StepArgs)
+    & $python @StepArgs
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
 
-& $python -m ruff format --check .
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-# CI sets these; Typer/Rich change colour and wrapping when it sees them.
+# CI sets these on every step; Typer/Rich change colour and wrapping when it sees them.
 $env:CI = "true"
 $env:GITHUB_ACTIONS = "true"
-& $python -m pytest
-exit $LASTEXITCODE
+
+Invoke-Step @("-m", "pip", "install", "--upgrade", "pip")
+Invoke-Step @("-m", "pip", "install", "-r", "requirements.lock")
+Invoke-Step @("-m", "pip", "install", "-e", ".", "--no-deps")
+Invoke-Step @("-m", "ruff", "check", ".")
+Invoke-Step @("-m", "ruff", "format", "--check", ".")
+Invoke-Step @("-m", "pytest")
+Invoke-Step @("-m", "sentinel.cli", "gate")

@@ -11,7 +11,11 @@ powershell -ExecutionPolicy Bypass -File scripts/check.ps1   # Windows
 bash scripts/check.sh                                        # Linux / Git Bash
 ```
 
-The checks are `ruff check`, `ruff format --check` and `pytest`, in that order.
+The scripts run the exact commands from `.github/workflows/ci.yml`, in the
+same order: `pip install --upgrade pip`, `pip install -r requirements.lock`,
+`pip install -e . --no-deps`, `ruff check .`, `ruff format --check .`,
+`pytest`, and `python -m sentinel.cli gate`. They set `CI=true` and
+`GITHUB_ACTIONS=true`, as CI does.
 
 ## Before the push
 

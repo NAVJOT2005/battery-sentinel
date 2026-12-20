@@ -168,7 +168,7 @@ Tests and CI do not need the vision extra or a model download.
 ### Checks and gate
 
 ```bash
-bash scripts/check.sh          # ruff check, ruff format --check, pytest (same as CI)
+bash scripts/check.sh          # exact CI commands: install, ruff check, format, pytest, gate
 .venv/Scripts/python -m sentinel.cli gate
 python scripts/render_readme_results.py --root . --readme README.md --check
 ```
