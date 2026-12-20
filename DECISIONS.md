@@ -269,3 +269,63 @@ and CI replay them only. On 19 December 2026 the local `.env` keys were rejected
 (Groq 403, Gemini 401) and model env vars were blank, so the committed bench
 report has `not_configured` rows and no latency numbers. No live calls are made
 in tests or CI.
+
+## D21 — Compressed schedule, P3 follow-ups and P4-SLIM
+
+Schedule: deadline 21 December at the time given by the user; 19 December is
+Saturday; feature freeze Sunday midday; Monday morning is upload only. Review
+stop after P4-SLIM, then P5-SLIM, then P6 EARLY. Cut order stays: label export,
+tracker polish, sliced inference.
+
+P3 follow-ups:
+- Scoring rule (`sentinel.verify.scoring`): item-level eval scores the FINAL
+  verifier verdict when it arrives within `verify.verdict_timeout_s` (default
+  5.0 s). If no usable verdict arrives (missing, `provider_unavailable`, or
+  after the timeout), it scores the provisional Tier-1 alert. The provisional
+  state is the Tier-1 alert; provisional alerts, retractions (provisional
+  alerts removed by a final verdict) and timeouts are reported separately.
+- `sentinel provider-check`: one minimal text-only call per configured
+  provider. Prints status class (ok, 401, 403, 429, timeout, 404, error,
+  not_configured) and a one-line hint; never prints a key or URL. `--list-models`
+  prints the model IDs the provider lists per key/host. `.env.example` says
+  where to find model IDs for each provider.
+- `bench-providers`: requires at least 30 crops/calls per provider
+  (`--min-calls 30`), uses own photos first (`samples/bench_own/`, up to 15)
+  then public battery crops to fill to the minimum. n is printed beside every
+  latency; n < 30 warns that p95 is not meaningful. Report schema_version 2.
+  Rows carry `routable`: false for not_configured or failing status; the router
+  skips not-configured providers (not built) and failing providers (failover
+  and breaker). No other router change.
+
+P4-SLIM:
+- Public dataset mapping: battery -> loose_battery[0], dice/toycar ->
+  lookalike[2]; candle/highlighter/spoon dropped; battery_device[1] has no
+  public examples. Recorded in `docs/DATA.md`. Official train is split
+  deterministically into train_fit (trains) and train_cal (internal
+  calibration); official val/test are held out, exported for reference only,
+  not in `data.yaml`, and evaluated through the committed manifest.
+- Training runs on Colab/Kaggle only (notebook updated). No CUDA wheel is
+  installed on the laptop. Weights stay in `data/weights/` (gitignored); the
+  eval report records `weights_sha256`.
+- Trained vs zero-shot: same held-out frames, same metric, `configs/baseline_trained.yaml`,
+  comparison script `scripts/compare_baselines.py`. State clearly that this is
+  in-distribution public data. Pending: weights from the Colab run are not in
+  the repository yet (19 December 2026), so no trained report exists.
+- H1 ablation (`sentinel eval ablation`, `sentinel.eval.ablation`): select
+  about 100 inspect-band items with quotas across session and hazard strata;
+  verify each crop once with the router (cloud first), save replies as
+  fixtures; compare detector-only vs detector+verifier at matched recall with
+  image-cluster CIs at the full-sample thresholds; report alerts per 100
+  non-hazard items, inspect rate (inspect decisions / all items), inspect yield
+  (hazard items / inspect decisions), provisional alerts, retractions and
+  timeouts, with n. If no provider returns a usable verdict, H1 is `untested`
+  and no numbers are reported (`eval/reports/h1_ablation_v0.json`).
+- Occlusion curve: skipped; no own capture footage exists. Line added to
+  `LIMITATIONS.md`.
+- CI gate (`sentinel gate`, `sentinel.eval.gate`, CI step after tests):
+  committed baseline `eval/baselines/main.json` (copy of the public zero-shot
+  report); fail if recall at budget 5 per 100 non-hazard items drops more than
+  0.03; fail if any `eval/fixtures/verify/*.jsonl` entry is schema-invalid
+  (must be 100%, n > 0); fail if the frozen smoke set changes. Tests cover a
+  degraded recall report and an invalid fixture. Gate uses committed files
+  only: no network, no model.

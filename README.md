@@ -10,13 +10,18 @@ its own accuracy from a committed evaluation report.
 Theme Track: waste reduction, sorting and recycling. The waste problem is the
 point. Crushed batteries start fires in collection vehicles and sorting plants.
 
-**Status: P3 verifier.** The eval harness, detector adapter, Tier-1 tracker,
-live/replay commands, capture and prelabel tools, and the Tier-2 verifier
-(prompt, provider router, breaker, cache, non-blocking worker queue, fixture
-replay, `bench-providers`) exist. The live detector is a zero-shot YOLO-World
-placeholder behind the detector interface; trained weights drop in through
-config. Own capture is not done yet, so the repository has a public external
-proxy baseline only. That baseline is not a claim about own-capture accuracy.
+**Status: P4-SLIM.** P3 follow-ups are in: the scoring rule (final verdict, or
+provisional state after `verify.verdict_timeout_s`), `provider-check` with
+`--list-models`, the 30-call provider bench with n beside every latency, and
+non-routable flags for not-configured or failing providers. P4-SLIM adds the
+public dataset YOLO converter, the Colab training notebook, a trained-baseline
+config and comparison script, the H1 ablation harness, the CI regression gate
+(`sentinel gate`) and the skipped occlusion-curve note. The live detector is a
+zero-shot YOLO-World placeholder behind the detector interface; trained weights
+drop in through config. Own capture is not done yet, so the repository has a
+public external proxy baseline only. That baseline is not a claim about
+own-capture accuracy. Trained nano weights are not present yet (Colab run
+pending), so the trained-vs-zero-shot report and H1 ablation are pending.
 No live provider numbers exist yet: keys were rejected and model env vars were
 blank on 19 December 2026. Known limits are in `LIMITATIONS.md`.
 
@@ -83,19 +88,68 @@ Measured CPU speed for the placeholder YOLO-World-s is in
 Tier 2 verifier:
 
 ```bash
+# One minimal text-only call per provider: status class and a hint, never a key
+sentinel provider-check -c configs/default.yaml
+sentinel provider-check -c configs/default.yaml --list-models
+
 # Send fixed crops to every configured provider (live calls, uses .env)
+# Needs at least 30 calls per provider; n is printed beside every latency.
 sentinel bench-providers -c configs/default.yaml \
   --out eval/reports/bench_providers_v0.json \
   --markdown eval/reports/bench_providers_v0.md
 ```
 
-The bench uses battery crops from the public dataset plus up to 15 phone photos
-from `samples/bench_own/` (gitignored). It reports latency, time-to-verdict,
-schema-valid rate, error rate and 429 rate only. It never reports accuracy from
-proxy crops. Set the model env vars and keys in `.env` first. With
+The bench uses phone photos from `samples/bench_own/` (gitignored) when
+present, then public battery crops to fill to at least 30 calls. It reports
+latency, time-to-verdict, schema-valid rate, error rate and 429 rate only. It
+never reports accuracy from proxy crops. Rows with `routable: false`
+(`not_configured` or failing) are skipped by the router. Set the model env vars
+and keys in `.env` first; `.env.example` says where to find model IDs. With
 `verify.enabled: true`, inspect-band tracks in `live run`/`live replay` raise a
 provisional `inspect` at once and update when a verdict arrives, off the frame
 loop. Tests and CI use fake providers and recorded fixtures only.
+
+## P4: trained baseline, ablation and CI gate
+
+```bash
+# Convert the public KITTI dataset (train/val/test) to YOLO format.
+# battery -> loose_battery, dice/toycar -> lookalike; battery_device has no
+# public examples. Official val/test stay held out.
+python scripts/prep_public_yolo.py
+
+# Train on Colab/Kaggle (not the 4 GB laptop GPU), then bring the weights back:
+# notebooks/train_colab.ipynb runs scripts/train.py and scripts/export_model.py.
+
+# Evaluate trained weights on the same held-out frames and metric as zero-shot
+sentinel eval run -c configs/baseline_trained.yaml \
+  --manifest eval/manifests/public_external_v0.json \
+  --data-root data/external/battery_dice_toycars \
+  --out eval/reports/baseline_public_trained_v0.json \
+  --markdown eval/reports/baseline_public_trained_v0.md \
+  --kind public_external_trained_baseline
+
+# Compare against the zero-shot baseline (same frames, same metric, n printed)
+python scripts/compare_baselines.py \
+  --trained eval/reports/baseline_public_trained_v0.json \
+  --out eval/reports/baseline_compare_public_v0.json \
+  --markdown eval/reports/baseline_compare_public_v0.md
+
+# H1 ablation: detector-only vs detector + verifier on held-out inspect crops
+sentinel eval ablation -c configs/baseline_trained.yaml \
+  --manifest eval/manifests/public_external_v0.json \
+  --out eval/reports/h1_ablation_v0.json \
+  --markdown eval/reports/h1_ablation_v0.md
+
+# CI regression gate: recall drop <= 3 points vs eval/baselines/main.json,
+# 100% fixture schema validity, frozen smoke set. No network, no model.
+sentinel gate
+```
+
+The trained baseline and ablation use in-distribution public data only. This
+is not own-capture accuracy. `eval/reports/h1_ablation_v0.json` is marked
+untested because no provider is configured (19 December 2026); no numbers are
+fabricated. The occlusion curve is skipped until own capture footage exists
+(see `LIMITATIONS.md`).
 
 Only crops are sent, never full frames. Free-tier Gemini may use inputs to
 improve Google products; do not send sensitive images.
@@ -152,6 +206,9 @@ proxy to prove the harness. It is **not** a claim about own-capture accuracy.
 See `docs/DATA.md` for the commands and `DECISIONS.md` (D14) for the limits.
 
 Own-capture numbers, with a held-out session, come after capture and labelling.
+The trained public baseline (`configs/baseline_trained.yaml`) is pending the
+Colab run; evaluate it with the command above when `data/weights/baseline_nano.pt`
+is in place. The committed gate baseline is `eval/baselines/main.json`.
 
 ## Layout
 

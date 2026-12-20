@@ -73,6 +73,18 @@ count by hand and update this table.
   nano weights and ONNX/OpenVINO FPS are not measured yet.
 - No live camera test was run in this environment. Replay uses recorded frames.
 
+## P4 ablation and gate limits
+
+- H1 ablation is **untested** in `eval/reports/h1_ablation_v0.json`: no
+  verifier provider is configured (model env vars blank on 19 December 2026).
+  The harness, scoring rule and tests exist; run `sentinel eval ablation` after
+  keys and model env vars are set.
+- The CI gate baseline is the public external zero-shot report. It is a
+  regression guard on the committed public proxy, not own-capture accuracy.
+- The trained public baseline is pending the Colab run; no trained-weights
+  report is committed yet.
+- Occlusion curve: skipped (no own capture footage).
+
 ## Provider and Tier-2 limits (P3)
 
 - The verifier is implemented: versioned prompt (`verify_v1`), crop-only
