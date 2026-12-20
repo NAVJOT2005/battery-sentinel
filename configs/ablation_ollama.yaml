@@ -1,0 +1,46 @@
+# H1 ablation fallback: local Ollama model only (P4 follow-up).
+# Use when no cloud provider works. The report is labelled
+# "local model, not the cloud cascade" and every fixture records the model.
+# Model name comes from SENTINEL_OLLAMA_MODEL; host from OLLAMA_HOST.
+# Not a claim about the cloud provider cascade.
+
+source:
+  kind: folder
+  path: samples/session_a
+  session: session_a
+
+detector:
+  kind: yolo
+  model: data/weights/baseline_nano.pt # gitignored; bring from Colab/Kaggle
+  conf_threshold: 0.05
+  classes:
+    - loose_battery
+    - battery_device
+    - lookalike
+
+verify:
+  enabled: false
+  trigger_low: 0.45
+  trigger_high: 0.75
+  providers:
+    - name: ollama
+      model_env: SENTINEL_OLLAMA_MODEL
+      host_env: OLLAMA_HOST
+      timeout_s: 120.0 # local 4B model on CPU can be slow
+      rpm: 60
+      thinking: "off"
+      keep_alive: 30m
+  retries: 1
+  verdict_timeout_s: 5.0
+  crop:
+    max_side_px: 512
+
+policy:
+  false_alarm_budget: 5
+
+eval:
+  n_boot: 2000
+  seed: 0
+  budget_per: 100
+  budgets: [0.5, 1.0, 2.0]
+  thresholds: [0.25, 0.5]

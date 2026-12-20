@@ -5,7 +5,7 @@
   "reason": "H1 untested: no provider is configured. Providers skipped: model env SENTINEL_GROQ_MODEL is not set; model env SENTINEL_GEMINI_MODEL is not set; model env SENTINEL_OLLAMA_MODEL is not set. Set keys and model env vars, then re-run.",
   "dataset": {
     "name": "public_external_battery_dice_toycars_v0",
-    "notes": "Public external test set (not used for training). Official val and test splits of the CC0 Kaggle dataset. Source classes: battery -> loose_battery; dice, toycar -> lookalike. dhash near-duplicates dropped: 0 (max Hamming 4). External proxy only: this is not own-capture data."
+    "notes": "Public external test set (not used for training). Official val and test splits of the CC0 Kaggle dataset. Source classes: battery -> loose_battery; dice, toycar -> lookalike. dhash near-duplicates dropped: 0 within held-out and 10 matching train frames (max Hamming 4). Held-out source boxes after drops: {'dice': 113, 'toycar': 108, 'battery': 97}. No held-out candle, highlighter or spoon boxes are present. Lookalikes are dice and toy cars only: easy negatives, in-distribution. External proxy only: this is not own-capture data."
   },
   "budgets": {},
   "warnings": []

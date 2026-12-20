@@ -17,8 +17,10 @@ from typing import Any
 from sentinel.config import Config
 from sentinel.detect.base import Detector
 from sentinel.eval.manifest import sha256_file
+from sentinel.live.console import ConsoleReporter
 from sentinel.live.engine import FrameResult, Tier1Engine
 from sentinel.live.render import annotate_frame, write_contact_sheet, write_frame_pngs, write_video
+from sentinel.live.review import build_review_items, write_review_queue
 from sentinel.schemas import Alert, InspectEvent
 from sentinel.sources import FolderSource, build_source
 from sentinel.track.tracker import IouTracker
@@ -35,6 +37,7 @@ class RunStats:
     fps: float
     out_dir: Path | None = None
     summary: dict[str, Any] | None = None
+    review_queue: Path | None = None
 
 
 def _make_detector(config: Config) -> Detector:
@@ -147,6 +150,7 @@ def _run_frames(
     *,
     annotate: bool,
     stride: int = 1,
+    reporter: ConsoleReporter | None = None,
 ) -> tuple[int, list[Alert], list[Any], float]:
     if stride < 1:
         raise ValueError("stride must be >= 1")
@@ -162,6 +166,8 @@ def _run_frames(
         alerts.extend(result.alerts)
         if annotate:
             annotated.append(annotate_frame(frame.image, result))
+        if reporter is not None:
+            reporter.frame(result)
     elapsed = time.perf_counter() - started
     return count, alerts, annotated, elapsed
 
@@ -178,6 +184,7 @@ def run_replay(
     video_fps: float = 10.0,
     note: str | None = None,
     verify_queue: Any | None = None,
+    console_view: bool = False,
 ) -> RunStats:
     """Replay a recorded session folder deterministically.
 
@@ -196,14 +203,23 @@ def run_replay(
     engine = build_engine(config, active_detector, verify_queue=queue)
     source = FolderSource(images_dir, session=session_path.name)
     want_annotated = annotated_video or annotated_dir is not None or contact_sheet is not None
+    reporter = ConsoleReporter() if console_view else None
     count, alerts, annotated, elapsed = _run_frames(
-        source.frames(), engine, annotate=want_annotated, stride=config.live.stride
+        source.frames(),
+        engine,
+        annotate=want_annotated,
+        stride=config.live.stride,
+        reporter=reporter,
     )
     if queue is not None:
         engine.drain_verify(timeout=config.verify.verdict_timeout_s)
         _write_verify_events(engine.verify_events, output / "verify_events.jsonl")
         if created_queue:
             queue.close()
+    review_items = build_review_items(alerts, engine.verify_events)
+    review_path = write_review_queue(review_items, output / "review_queue.jsonl")
+    if reporter is not None:
+        reporter.summary(engine.verify_events, review_items)
     summary = _summary(config, count, len(engine.tracker.history()), alerts, "live_tier1_replay")
     summary["session"] = session_path.name
     if note:
@@ -227,6 +243,7 @@ def run_replay(
         fps=fps,
         out_dir=output,
         summary=summary,
+        review_queue=review_path,
     )
 
 
@@ -247,6 +264,8 @@ def run_live(
     show: bool = False,
     max_frames: int | None = None,
     verify_queue: Any | None = None,
+    out_review: str | Path | None = None,
+    console_view: bool = False,
 ) -> RunStats:
     """Run Tier 1 on the configured source (webcam, video or folder)."""
     active_detector = detector if detector is not None else _make_detector(config)
@@ -260,6 +279,7 @@ def run_live(
     count = 0
     alerts: list[Alert] = []
     annotated: list[Any] = []
+    reporter = ConsoleReporter() if console_view else None
     cv2 = None
     if show:
         import cv2 as _cv2
@@ -284,6 +304,8 @@ def run_live(
                     key = cv2.waitKey(1) & 0xFF
                     if key in (ord("q"), 27):
                         break
+            if reporter is not None:
+                reporter.frame(result)
     elapsed = time.perf_counter() - started
     if cv2 is not None:
         cv2.destroyAllWindows()
@@ -295,6 +317,12 @@ def run_live(
             )
         if created_queue:
             queue.close()
+    review_items = build_review_items(alerts, engine.verify_events)
+    review_path: Path | None = None
+    if out_review is not None:
+        review_path = write_review_queue(review_items, out_review)
+    if reporter is not None:
+        reporter.summary(engine.verify_events, review_items)
     summary = _summary(config, count, len(engine.tracker.history()), alerts, "live_tier1_run")
     summary["source"] = {"kind": config.source.kind, "session": config.source.session}
     if out_events is not None:
@@ -316,4 +344,5 @@ def run_live(
         fps=fps,
         out_dir=Path(out_video).parent if out_video is not None else None,
         summary=summary,
+        review_queue=review_path,
     )

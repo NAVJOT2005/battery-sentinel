@@ -57,6 +57,21 @@ from sentinel.verify.scoring import (
 ABLATION_SCHEMA_VERSION = 1
 DEFAULT_MAX_ITEMS = 100
 SELECTION_SEED = 0
+LOCAL_SOURCE_LABEL = "local model, not the cloud cascade"
+CLOUD_SOURCE_LABEL = "cloud cascade"
+MIXED_SOURCE_LABEL = "cloud cascade with local fallback"
+
+
+def verifier_source_label(used: Sequence[tuple[str, str]]) -> str:
+    """Label where the recorded verdicts came from. Ollama is a local model only."""
+    names = {name for name, _model in used}
+    if not names:
+        return "none"
+    if names == {"ollama"}:
+        return LOCAL_SOURCE_LABEL
+    if "ollama" in names:
+        return MIXED_SOURCE_LABEL
+    return CLOUD_SOURCE_LABEL
 
 
 @dataclass(frozen=True)
@@ -572,6 +587,17 @@ def markdown_summary(report: dict[str, Any]) -> str:
     dataset = report.get("dataset") or {}
     if dataset:
         lines.append(f"- Dataset: {dataset.get('name', '?')} (held-out public external proxy)")
+    provider = report.get("provider") or {}
+    if provider.get("used"):
+        used_text = ", ".join(
+            f"{item.get('provider')} / {item.get('model')}" for item in provider["used"]
+        )
+        lines.append(f"- Verifier source: {provider.get('source', 'unknown')} ({used_text})")
+        if provider.get("source") == LOCAL_SOURCE_LABEL:
+            lines.append(
+                "- Local-model caveat: fixtures record a local model, not the cloud cascade. "
+                "These numbers do not measure the cloud pipeline."
+            )
     lines.append(
         "- Scoring rule: score the final verdict; if no usable verdict arrives within "
         "`verify.verdict_timeout_s`, score the provisional Tier-1 alert. Provisional "
@@ -666,7 +692,10 @@ def untested_report(
 
 __all__ = [
     "ABLATION_SCHEMA_VERSION",
+    "CLOUD_SOURCE_LABEL",
     "DEFAULT_MAX_ITEMS",
+    "LOCAL_SOURCE_LABEL",
+    "MIXED_SOURCE_LABEL",
     "HeldOutItem",
     "VerifierVerdict",
     "markdown_summary",
@@ -675,4 +704,5 @@ __all__ = [
     "score_manifest_items",
     "select_inspect_items",
     "untested_report",
+    "verifier_source_label",
 ]

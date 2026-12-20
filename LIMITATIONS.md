@@ -19,13 +19,25 @@ cover. Keep this page honest. Update it after capture and labelling.
 - **No own-capture results yet.** The only committed evaluation report is a
   public external proxy baseline: zero-shot YOLO-World on the CC0 Kaggle
   dataset "Object Detection: Batteries, Dice, and Toy Cars" (val and test
-  splits, 219 frames, 98 battery items, 235 non-hazard items). It is image-level
-  and not tracked video. It is **not** a claim about own-capture accuracy.
+  splits, 209 frames after leakage drops, 97 battery items, 221 non-hazard
+  items). It is image-level and not tracked video. It is **not** a claim about
+  own-capture accuracy.
+- **Easy negatives, in-distribution.** Held-out lookalikes are dice and toy
+  cars only. They are easier than real hard lookalikes (foil, caps, lipstick,
+  candles, highlighters, spoons), so false-alarm numbers on this data look
+  better than they will on a real waste stream.
+- **Leakage check:** the dhash check found 10 official val frames that matched
+  an official train frame (Hamming <= 4). Those 10 frames are dropped from the
+  held-out manifest. Official test had 0 train matches; within held-out, 0
+  near-duplicates.
+- **Dropped lookalike classes:** candle, highlighter and spoon occur only in
+  the official train split (101, 90 and 46 boxes). They are dropped from the
+  training labels in `scripts/prep_public_yolo.py`. They occur in 0 held-out
+  frames, so the evaluation never had them.
 - The public proxy has no `battery_device` items (no vapes, earbud cases, power
-  banks or toys with cells) and no real waste conveyor background. Dice and toy
-  cars are only rough lookalikes. The public YOLO mapping therefore has no
-  training examples for class 1 (`battery_device`); that class is untrained in
-  the public baseline.
+  banks or toys with cells) and no real waste conveyor background. The public
+  YOLO mapping therefore has no training examples for class 1
+  (`battery_device`); that class is untrained in the public baseline.
 - Occlusion curve: skipped. Own capture footage in `samples/` / `data/captures/`
   does not exist yet (19 December 2026), so no measured occlusion curve is
   reported. This stays untested until own video exists.
@@ -78,12 +90,24 @@ count by hand and update this table.
 - H1 ablation is **untested** in `eval/reports/h1_ablation_v0.json`: no
   verifier provider is configured (model env vars blank on 19 December 2026).
   The harness, scoring rule and tests exist; run `sentinel eval ablation` after
-  keys and model env vars are set.
-- The CI gate baseline is the public external zero-shot report. It is a
-  regression guard on the committed public proxy, not own-capture accuracy.
+  keys and model env vars are set. A local Ollama model is supported for
+  recording the fixtures (`configs/ablation_ollama.yaml`, `--provider ollama`,
+  `--save-fixtures`). Every fixture records provider and model, and the report
+  and Markdown say "local model, not the cloud cascade"; such numbers measure
+  that local model only.
+- The CI gate (`sentinel gate`) baseline is the public external zero-shot
+  report. The gate checks committed files only: recall in a committed candidate
+  report, fixture schema validity and the frozen smoke-set hashes. It runs in
+  CI. **CI does not re-run the detector** (weights are gitignored and torch is
+  not installed in CI), so the gate does not catch a model change by itself.
+  Run `sentinel eval run` locally and pass the new report with `--candidate`.
 - The trained public baseline is pending the Colab run; no trained-weights
   report is committed yet.
 - Occlusion curve: skipped (no own capture footage).
+- P5/P6 limits: the static HTML report and review-queue JSONL are local files,
+  not a web service. The Rich console view is terminal output only and does not
+  change deterministic replay files. The README results block is generated from
+  committed reports only; missing reports are shown as pending.
 
 ## Provider and Tier-2 limits (P3)
 

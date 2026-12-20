@@ -7,7 +7,9 @@ It is used as an external test set only. No model is trained on it.
 The archive holds KITTI-style text labels and official train/val/test splits.
 The manifest uses the official val and test splits as two external test sessions:
 battery boxes map to ``loose_battery`` (hazard); dice and toy cars map to
-``lookalike`` (non-hazard). Near-duplicate frames are dropped with dhash.
+``lookalike`` (non-hazard). Near-duplicate frames are dropped with dhash both
+within the held-out splits and against the official train split (train vs
+val/test leakage check).
 
 Usage:
     python scripts/fetch_public_eval.py             # download, extract, build manifest
@@ -188,10 +190,34 @@ def build_manifest() -> DatasetManifest:
             paths.append(image_path)
             hashes.append(dhash_file(image_path))
     kept, dropped = dedupe_hashes(hashes, max_hamming=MAX_HAMMING)
+    train_hashes: list[int] = []
+    train_dir = DATA_DIR / "train" / "images"
+    if train_dir.is_dir():
+        for image_path in sorted(train_dir.glob("*.jpg")):
+            train_hashes.append(dhash_file(image_path))
+    leaked: list[int] = []
+    kept_after_leak: list[int] = []
+    for index in kept:
+        held_hash = hashes[index]
+        if any((held_hash ^ train_hash).bit_count() <= MAX_HAMMING for train_hash in train_hashes):
+            leaked.append(index)
+            continue
+        kept_after_leak.append(index)
+    held_source_classes: dict[str, int] = {}
+    for index in kept_after_leak:
+        frame = frames[index]
+        for split in SPLITS:
+            if frame["session"] != f"public_{split}":
+                continue
+            label_path = DATA_DIR / split / "labels" / f"{Path(frame['image']).stem}.txt"
+            for line in label_path.read_text(encoding="utf-8").splitlines():
+                parts = line.split()
+                if parts:
+                    held_source_classes[parts[0]] = held_source_classes.get(parts[0], 0) + 1
 
     files: dict[str, str] = {}
     manifest_frames = []
-    for index in kept:
+    for index in kept_after_leak:
         frame = frames[index]
         files[frame["image"]] = sha256_file(EXTRACT_DIR / frame["image"])
         manifest_frames.append(frame)
@@ -214,7 +240,11 @@ def build_manifest() -> DatasetManifest:
                 "Public external test set (not used for training). Official val and test "
                 "splits of the CC0 Kaggle dataset. Source classes: battery -> "
                 "loose_battery; dice, toycar -> lookalike. "
-                f"dhash near-duplicates dropped: {len(dropped)} (max Hamming {MAX_HAMMING}). "
+                f"dhash near-duplicates dropped: {len(dropped)} within held-out and "
+                f"{len(leaked)} matching train frames (max Hamming {MAX_HAMMING}). "
+                f"Held-out source boxes after drops: {held_source_classes}. "
+                "No held-out candle, highlighter or spoon boxes are present. "
+                "Lookalikes are dice and toy cars only: easy negatives, in-distribution. "
                 "External proxy only: this is not own-capture data."
             ),
         }
@@ -223,7 +253,9 @@ def build_manifest() -> DatasetManifest:
     MANIFEST_PATH.write_text(json.dumps(manifest.model_dump(), indent=2) + "\n", encoding="utf-8")
     print(
         f"manifest: {MANIFEST_PATH} | frames={len(manifest_frames)} "
-        f"dropped_duplicates={len(dropped)} hazards={n_hazards} lookalikes={n_lookalikes}",
+        f"dropped_duplicates={len(dropped)} dropped_train_matches={len(leaked)} "
+        f"hazards={n_hazards} lookalikes={n_lookalikes} "
+        f"held_source_boxes={held_source_classes}",
         flush=True,
     )
     return manifest

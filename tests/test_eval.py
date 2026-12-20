@@ -609,13 +609,13 @@ def test_committed_public_external_manifest_is_valid() -> None:
     assert manifest.name == "public_external_battery_dice_toycars_v0"
     assert manifest.classes == ("loose_battery", "lookalike")
     assert manifest.sessions == ["public_test", "public_val"]
-    assert len(manifest.frames) == 219
-    assert manifest.n_items == 333
+    assert len(manifest.frames) == 209
+    assert manifest.n_items == 318
     hazard = sum(
         1 for frame in manifest.frames for item in frame.items if item.cls == "loose_battery"
     )
-    assert hazard == 98
-    assert len(manifest.files) == 219
+    assert hazard == 97
+    assert len(manifest.files) == 209
 
 
 def test_split_by_session_needs_two_sessions_and_known_name() -> None:

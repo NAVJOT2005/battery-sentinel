@@ -1,4 +1,8 @@
-"""CI regression gate.
+"""CI gate on committed files (reports, fixtures and smoke-set hashes).
+
+CI does not re-run the detector: weights are gitignored and torch is not
+installed in CI. Run ``sentinel eval run`` locally and pass the new report as
+``--candidate`` to check a model change.
 
 Checks:
 1. Recall at the default false-alarm budget must not drop more than 3 points

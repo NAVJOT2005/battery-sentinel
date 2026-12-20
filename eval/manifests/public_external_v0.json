@@ -10,7 +10,6 @@
   "files": {
     "dataset/val/images/00000000.jpg": "c4209eb3df6e43122df94d0b90217784923dcae1c0dc88732cb6b1d3b745008c",
     "dataset/val/images/00000001.jpg": "b0a60ac87180559f4f48120ebc4aa617bae94ff4ac784bc9f85fa3dca37c35a8",
-    "dataset/val/images/00000002.jpg": "ba48c1400658dff2041716f3d38db368e4ff218952311b8aaa14f9e6d641e8db",
     "dataset/val/images/00000003.jpg": "8a2422e74c411c00181f8298f008c076e21d355340a40b45776191946545f3d5",
     "dataset/val/images/00000004.jpg": "c52fd36b8a4ef4fe349dab3fd9b3e5f9ea534865b69eda4b66f5f390ccbf0083",
     "dataset/val/images/00000005.jpg": "5c9ac4729fdd308f6c1069a40f62c9cedbaffdb753c3805da10a81c4fd32c03c",
@@ -19,17 +18,11 @@
     "dataset/val/images/00000008.jpg": "e09c39118b612a73a2f55ff9784cd85927ed6a1b8259dcfe8421b8cf06ad9a2e",
     "dataset/val/images/00000009.jpg": "b1d3411172a1df88441775714521976ff7d78e58828bfe006e1dce5aa986dd27",
     "dataset/val/images/00000010.jpg": "7b7dca463c4756b67f0377a749336f737c6ed486d0be9cb79086bdfbbe605a8d",
-    "dataset/val/images/00000231.jpg": "16d3ea5829cd16978f1fb1a2bd22f1522dc52187c0b61ee4129ad9c37535b384",
     "dataset/val/images/00000232.jpg": "a5b39e0f48ac6e069ef026cef236ee439fb65179ff178c089f084e2b477ea987",
-    "dataset/val/images/00000233.jpg": "c58dd37177e0bdd000850c7516189a58bb91206a6832b85161d54a87a0cf7a31",
-    "dataset/val/images/00000234.jpg": "decb6b6da8bec25b9fffec8abaa518a59fdd2ac4ac7330fbbe73cde9564b5495",
-    "dataset/val/images/00000235.jpg": "4984b373478421130c87a12eaf67e2160c6344e65cee78d9cb5b0f8be9a49fe8",
     "dataset/val/images/00000236.jpg": "d32c28d287a704409b0e006cb3868d073614681cc2f976a11839686437b846ea",
     "dataset/val/images/00000237.jpg": "cecd5766ca749f0f9e025367a752873c8d7f954c643135cdbc114b617f6b688e",
-    "dataset/val/images/00000238.jpg": "30e632aee5590e6f3040b45ef91f8d2bb8b1de56e2b776aaddcce129ebb11927",
     "dataset/val/images/00000239.jpg": "2ee15dcad0ffa28b42753cd4b32c9b760559e6007b0f40d4e8b8c8d092d81cca",
     "dataset/val/images/00000240.jpg": "38078368028325a756fe8685582277e59a691976c3d6128dc9658b25efa76e59",
-    "dataset/val/images/00000241.jpg": "2278784db06d7f9a4d97181eafbe505cec7db856023657e409e137165d891393",
     "dataset/val/images/00000352.jpg": "11b467420f3113b43cc14262fd31a6912534b86c6672aecf97a677115a8655b4",
     "dataset/val/images/00000353.jpg": "e4c241afb3d5540746e70dfdf5f7ee23aa6e18acc9711781074248e234541af6",
     "dataset/val/images/00000354.jpg": "8bf28855d3dd2b0ecf0a08590603e151ed1ad6cc9613b4aed21b5815bd58ee36",
@@ -66,14 +59,12 @@
     "dataset/val/images/00000825.jpg": "7e245f9f0ec31c1db1ba18709f5926a291a55d29d3e9e21597fe395918ecfb93",
     "dataset/val/images/00000826.jpg": "5201f47d3d2a4278c7ce46f8ef8b615a66e7ee395789d2be0a4ef02d35d2882f",
     "dataset/val/images/00000827.jpg": "d413ef833834dc40c63fce10557ada13ae4664760410dc30e0010bad8d717400",
-    "dataset/val/images/00000828.jpg": "0340fa82c8ce8b2bd34ccb227d890e5176375701ed1b0a07c335351873490f2f",
     "dataset/val/images/00000829.jpg": "17d405d2e96895cbf8671b499696b9d47122fa50aa902ffebfb7d76b381541e4",
     "dataset/val/images/00000830.jpg": "db5584ba23c39d70b4f9dd98e09ff2cd62afa83b0327b573c59c97766e5b6714",
     "dataset/val/images/00000831.jpg": "dd634705cdbaa735b604e289f3aa68e3f999f2c39f0b51c265cf4a577e7308b8",
     "dataset/val/images/00000832.jpg": "e2357ce050bfd132097ceaad018e068ed2648dbaf66a693482e14fe38d632d66",
     "dataset/val/images/00000833.jpg": "6d0395cd7bcbf9aa4b5ec62ea207f496b234c65480c342ba69869ae95ec2b2e4",
     "dataset/val/images/00000834.jpg": "0fe9d35132e2de4133000720b5398407be01fe54afb1af2e6be7da8240f3411f",
-    "dataset/val/images/00000835.jpg": "3417240e2ea1a8d4c0331485d89132fa3c90888dd00a1897831e39e95360cbe5",
     "dataset/val/images/00000968.jpg": "71d7df3e1501e972bf0fcd2abb68806cea5c071541f19f380d2064234b3ab329",
     "dataset/val/images/00000969.jpg": "4ffc590433eea9b0631ea73aba00f6e5fa1908e5486ce45ceac9a59032734c0f",
     "dataset/val/images/00000970.jpg": "77fc724103af662bee82e5a9d3da9f61fdc5923d2217852ce431f2ea532295ee",
@@ -85,7 +76,6 @@
     "dataset/val/images/00000976.jpg": "1442212f4226be9eec0b53a545bc1e3924c3663fe5c2f6895b8552ed20f88ea3",
     "dataset/val/images/00000977.jpg": "202d39f64cad2bb29e7ae2dba61d4b3bb7fa3da12cf70130d54b7cd66ad8031c",
     "dataset/val/images/00000978.jpg": "29fade31ef21d21c00a1772dd7c2fb19795630be86deca2961e91151ead06975",
-    "dataset/val/images/00001221.jpg": "00781e8242797c425b5a5f9226a73de3d670cc5ab47d6ab504b25f28e05bf8db",
     "dataset/val/images/00001222.jpg": "65acb96b4135887ba68b1c7fc93d39a46e4684747e85188d80cd5af9cc4d9846",
     "dataset/val/images/00001223.jpg": "563794593a84a920f445c67b7d26b4e763388606b517ed97bf18a89e5efd32ba",
     "dataset/val/images/00001224.jpg": "63de59990333fa6868ee1b97ab4a457425c7afdefe210cde9a77392c5bd443aa",
@@ -267,62 +257,6 @@
             39.0,
             601.0,
             291.0
-          ]
-        }
-      ]
-    },
-    {
-      "image": "dataset/val/images/00000002.jpg",
-      "session": "public_val",
-      "items": [
-        {
-          "item_id": "val-00000002-00",
-          "cls": "lookalike",
-          "box": [
-            61.0,
-            225.0,
-            188.0,
-            331.0
-          ]
-        },
-        {
-          "item_id": "val-00000002-01",
-          "cls": "lookalike",
-          "box": [
-            186.0,
-            222.0,
-            285.0,
-            319.0
-          ]
-        },
-        {
-          "item_id": "val-00000002-02",
-          "cls": "lookalike",
-          "box": [
-            337.0,
-            222.0,
-            437.0,
-            324.0
-          ]
-        },
-        {
-          "item_id": "val-00000002-03",
-          "cls": "lookalike",
-          "box": [
-            348.0,
-            117.0,
-            479.0,
-            221.0
-          ]
-        },
-        {
-          "item_id": "val-00000002-04",
-          "cls": "lookalike",
-          "box": [
-            437.0,
-            218.0,
-            539.0,
-            318.0
           ]
         }
       ]
@@ -606,22 +540,6 @@
       ]
     },
     {
-      "image": "dataset/val/images/00000231.jpg",
-      "session": "public_val",
-      "items": [
-        {
-          "item_id": "val-00000231-00",
-          "cls": "lookalike",
-          "box": [
-            238.0,
-            284.0,
-            279.0,
-            338.0
-          ]
-        }
-      ]
-    },
-    {
       "image": "dataset/val/images/00000232.jpg",
       "session": "public_val",
       "items": [
@@ -633,54 +551,6 @@
             236.0,
             292.0,
             325.0
-          ]
-        }
-      ]
-    },
-    {
-      "image": "dataset/val/images/00000233.jpg",
-      "session": "public_val",
-      "items": [
-        {
-          "item_id": "val-00000233-00",
-          "cls": "lookalike",
-          "box": [
-            194.0,
-            234.0,
-            275.0,
-            327.0
-          ]
-        }
-      ]
-    },
-    {
-      "image": "dataset/val/images/00000234.jpg",
-      "session": "public_val",
-      "items": [
-        {
-          "item_id": "val-00000234-00",
-          "cls": "lookalike",
-          "box": [
-            225.0,
-            226.0,
-            293.0,
-            304.0
-          ]
-        }
-      ]
-    },
-    {
-      "image": "dataset/val/images/00000235.jpg",
-      "session": "public_val",
-      "items": [
-        {
-          "item_id": "val-00000235-00",
-          "cls": "lookalike",
-          "box": [
-            184.0,
-            246.0,
-            256.0,
-            337.0
           ]
         }
       ]
@@ -723,22 +593,6 @@
             213.0,
             227.0,
             252.0
-          ]
-        }
-      ]
-    },
-    {
-      "image": "dataset/val/images/00000238.jpg",
-      "session": "public_val",
-      "items": [
-        {
-          "item_id": "val-00000238-00",
-          "cls": "lookalike",
-          "box": [
-            206.0,
-            244.0,
-            259.0,
-            312.0
           ]
         }
       ]
@@ -791,22 +645,6 @@
             266.0,
             358.0,
             330.0
-          ]
-        }
-      ]
-    },
-    {
-      "image": "dataset/val/images/00000241.jpg",
-      "session": "public_val",
-      "items": [
-        {
-          "item_id": "val-00000241-00",
-          "cls": "lookalike",
-          "box": [
-            223.0,
-            271.0,
-            293.0,
-            342.0
           ]
         }
       ]
@@ -1678,22 +1516,6 @@
       ]
     },
     {
-      "image": "dataset/val/images/00000828.jpg",
-      "session": "public_val",
-      "items": [
-        {
-          "item_id": "val-00000828-00",
-          "cls": "lookalike",
-          "box": [
-            225.0,
-            113.0,
-            314.0,
-            217.0
-          ]
-        }
-      ]
-    },
-    {
       "image": "dataset/val/images/00000829.jpg",
       "session": "public_val",
       "items": [
@@ -1835,32 +1657,6 @@
             99.0,
             397.0,
             200.0
-          ]
-        }
-      ]
-    },
-    {
-      "image": "dataset/val/images/00000835.jpg",
-      "session": "public_val",
-      "items": [
-        {
-          "item_id": "val-00000835-00",
-          "cls": "lookalike",
-          "box": [
-            205.0,
-            156.0,
-            293.0,
-            236.0
-          ]
-        },
-        {
-          "item_id": "val-00000835-01",
-          "cls": "lookalike",
-          "box": [
-            370.0,
-            187.0,
-            443.0,
-            258.0
           ]
         }
       ]
@@ -2097,22 +1893,6 @@
             252.0,
             493.0,
             343.0
-          ]
-        }
-      ]
-    },
-    {
-      "image": "dataset/val/images/00001221.jpg",
-      "session": "public_val",
-      "items": [
-        {
-          "item_id": "val-00001221-00",
-          "cls": "loose_battery",
-          "box": [
-            229.0,
-            187.0,
-            344.0,
-            372.0
           ]
         }
       ]
@@ -4874,5 +4654,5 @@
       ]
     }
   ],
-  "notes": "Public external test set (not used for training). Official val and test splits of the CC0 Kaggle dataset. Source classes: battery -> loose_battery; dice, toycar -> lookalike. dhash near-duplicates dropped: 0 (max Hamming 4). External proxy only: this is not own-capture data."
+  "notes": "Public external test set (not used for training). Official val and test splits of the CC0 Kaggle dataset. Source classes: battery -> loose_battery; dice, toycar -> lookalike. dhash near-duplicates dropped: 0 within held-out and 10 matching train frames (max Hamming 4). Held-out source boxes after drops: {'dice': 113, 'toycar': 108, 'battery': 97}. No held-out candle, highlighter or spoon boxes are present. Lookalikes are dice and toy cars only: easy negatives, in-distribution. External proxy only: this is not own-capture data."
 }

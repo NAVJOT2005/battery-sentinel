@@ -139,7 +139,8 @@ the harness at the folder that holds the images.
 - Hold out one whole session for test. Train and test never share a session.
 - Item ids are unique, so an item cannot sit in two splits.
 - Remove near-duplicate frames with a 64-bit difference hash (`dhash`,
-  Hamming distance 4 or less) before splitting. Functions are in
+  Hamming distance 4 or less) before splitting. Check both within the held-out
+  splits and across train versus held-out (leakage). Functions are in
   `sentinel.eval.splits`.
 - Public datasets are train-only, unless the run is labelled as an external test.
 - Synthetic frames are smoke-test only and never enter an evaluation split.
@@ -151,10 +152,20 @@ the harness at the folder that holds the images.
   1,644 images at 640 x 640, KITTI annotations). Classes: `battery` (928 boxes:
   AAA, AA, 9 V), `dice` (895), `toycar` (755), `candle` (101), `highlighter`
   (90), `spoon` (46). Used as a **public external proxy**: official val and test
-  are the held-out test set (`eval/manifests/public_external_v0.json`, 219
-  frames, 98 battery boxes and 235 non-hazard boxes); the official train split
+  are the held-out test set (`eval/manifests/public_external_v0.json`, 209
+  frames, 97 battery boxes and 221 non-hazard boxes); the official train split
   trains the P4 nano baseline. Images stay in `data/`. `scripts/fetch_public_eval.py`
   drops near-duplicate frames with dhash and writes the held-out manifest.
+- **Leakage check (train vs val/test):** dhash (64-bit, Hamming <= 4) found 10
+  official val frames that match an official train frame; they are dropped from
+  the manifest (official test had 0 train matches, 0 near-duplicates within the
+  held-out splits). Before those drops, held-out source boxes were dice 113,
+  toycar 108, battery 97: **no candle, highlighter or spoon boxes exist in the
+  held-out splits**. The 209-frame manifest and every report reflect the drops.
+- **Easy negatives:** held-out lookalikes are dice and toy cars only. They are
+  easier than the hard lookalikes the system met in the theme (foil, caps,
+  lipstick). All public numbers are in-distribution public data with easy
+  negatives, not own-capture accuracy.
 
 ### Public dataset YOLO mapping (P4)
 
@@ -165,7 +176,7 @@ YOLO format under `data/yolo/public_battery/` (gitignored):
 | --- | --- | ---: | --- |
 | battery | loose_battery | 0 | hazard |
 | dice, toycar | lookalike | 2 | non-hazard lookalike |
-| candle, highlighter, spoon | dropped | - | not task classes |
+| candle, highlighter, spoon | dropped | - | not task classes; train only (101/90/46 boxes), 0 in val/test |
 | (none) | battery_device | 1 | **no public examples here** |
 
 Splits: the official train split is split deterministically (seed 0, 10%) into

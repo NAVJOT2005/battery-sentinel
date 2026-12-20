@@ -307,6 +307,7 @@ def eval_ablation(
         score_manifest_items,
         select_inspect_items,
         untested_report,
+        verifier_source_label,
     )
     from sentinel.eval.manifest import load_manifest
     from sentinel.verify.fixtures import write_fixtures
@@ -415,6 +416,7 @@ def eval_ablation(
         "prompt_version": prompt.version,
         "prompt_sha256": prompt.sha256,
         "provider": {
+            "source": verifier_source_label(used),
             "used": [{"provider": name, "model": model} for name, model in used],
             "skipped": skipped,
             "n_selected": len(selected),
@@ -463,6 +465,41 @@ def eval_ablation(
     _finish(report)
 
 
+@eval_app.command("html")
+def eval_html(
+    out: Annotated[Path, typer.Option("--out", "-o", help="Output HTML path.")] = Path(
+        "eval/reports/eval_report.html"
+    ),
+    reports: Annotated[
+        str | None,
+        typer.Option(
+            "--reports", help="Comma-separated report JSON paths (default: committed set)."
+        ),
+    ] = None,
+) -> None:
+    """Render a static HTML evaluation report from committed JSON reports."""
+    from sentinel.eval.html_report import load_reports, render_eval_html
+
+    default_paths = [
+        "eval/reports/baseline_public_v0.json",
+        "eval/reports/baseline_public_trained_v0.json",
+        "eval/reports/baseline_compare_public_v0.json",
+        "eval/reports/h1_ablation_v0.json",
+        "eval/reports/bench_providers_v0.json",
+    ]
+    if reports:
+        paths = [part.strip() for part in reports.split(",") if part.strip()]
+    else:
+        paths = default_paths
+    loaded = load_reports(paths)
+    if not loaded:
+        console.print("[red]no reports found[/red]")
+        raise typer.Exit(code=1)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(render_eval_html(loaded), encoding="utf-8")
+    console.print(f"[green]static HTML report written:[/green] {out} ({len(loaded)} reports)")
+
+
 @live_app.command("run")
 def live_run(
     config: Annotated[Path, typer.Option("--config", "-c", help="Path to a YAML config.")] = (
@@ -489,11 +526,27 @@ def live_run(
     max_frames: Annotated[
         int | None, typer.Option("--max-frames", help="Stop after this many frames.")
     ] = None,
+    out_review: Annotated[
+        Path | None,
+        typer.Option("--out-review", help="Write the review queue JSONL here."),
+    ] = None,
+    console_view: Annotated[
+        bool,
+        typer.Option("--console-view", help="Print a Rich view of tracks and verdicts."),
+    ] = False,
 ) -> None:
     """Run Tier 1 on the configured source and print measured FPS."""
     from sentinel.live.runner import run_live
 
     cfg = Config.load(config)
+    review_path = out_review
+    if review_path is None:
+        if out_events is not None:
+            review_path = Path(out_events).with_name("review_queue.jsonl")
+        elif out_summary is not None:
+            review_path = Path(out_summary).with_name("review_queue.jsonl")
+        elif out_video is not None:
+            review_path = Path(out_video).with_name("review_queue.jsonl")
     try:
         stats = run_live(
             cfg,
@@ -504,6 +557,8 @@ def live_run(
             contact_sheet=contact_sheet,
             show=show,
             max_frames=max_frames,
+            out_review=review_path,
+            console_view=console_view,
         )
     except (FileNotFoundError, ValueError, ImportError, RuntimeError) as exc:
         console.print(f"[red]live error:[/red] {exc}")
@@ -518,6 +573,8 @@ def live_run(
         console.print(f"alerts JSONL: {out_events}")
     if out_summary is not None:
         console.print(f"summary: {out_summary}")
+    if stats.review_queue is not None:
+        console.print(f"review queue JSONL: {stats.review_queue}")
 
 
 @live_app.command("replay")
@@ -547,6 +604,10 @@ def live_replay(
     note: Annotated[
         str | None, typer.Option("--note", help="Optional note stored in summary.json.")
     ] = None,
+    console_view: Annotated[
+        bool,
+        typer.Option("--console-view", help="Print a Rich view of tracks and verdicts."),
+    ] = False,
 ) -> None:
     """Replay a recorded capture session deterministically."""
     from sentinel.live.runner import run_replay
@@ -563,6 +624,7 @@ def live_replay(
             contact_sheet=contact_sheet,
             video_fps=video_fps,
             note=note,
+            console_view=console_view,
         )
     except (FileNotFoundError, ValueError, ImportError, RuntimeError) as exc:
         console.print(f"[red]replay error:[/red] {exc}")
@@ -573,6 +635,7 @@ def live_replay(
     )
     console.print(f"alerts JSONL: {target / 'alerts.jsonl'}")
     console.print(f"summary: {target / 'summary.json'}")
+    console.print(f"review queue JSONL: {target / 'review_queue.jsonl'}")
     if not no_video:
         console.print(f"annotated video: {target / 'annotated.mp4'}")
 
@@ -594,7 +657,7 @@ def gate(
         float, typer.Option("--drop-limit", help="Allowed recall drop in points (0.03 = 3 points).")
     ] = 0.03,
 ) -> None:
-    """Regression gate: recall drop, fixture schema validity and smoke set. No network."""
+    """Gate on committed reports, fixtures and smoke hashes. No network, no model."""
     from sentinel.eval.gate import run_gate
 
     fixture_paths = None

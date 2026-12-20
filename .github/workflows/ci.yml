@@ -34,5 +34,5 @@ jobs:
         run: python -m ruff format --check .
       - name: Test
         run: python -m pytest
-      - name: Gate
+      - name: Gate (committed reports, fixtures, smoke-set hashes)
         run: python -m sentinel gate

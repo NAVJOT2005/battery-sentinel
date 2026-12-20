@@ -329,3 +329,37 @@ P4-SLIM:
   (must be 100%, n > 0); fail if the frozen smoke set changes. Tests cover a
   degraded recall report and an invalid fixture. Gate uses committed files
   only: no network, no model.
+
+## D22 — P4 review fixes, P5-SLIM and P6-EARLY
+
+P4 review fixes (20 December 2026):
+- Mapping honesty: official val/test contain 0 candle, highlighter or spoon
+  boxes (those classes exist only in official train: 101, 90, 46 boxes and are
+  dropped from training labels). Held-out lookalikes are dice and toy cars
+  only: easy negatives, in-distribution public data. Stated in the manifest
+  notes, `docs/DATA.md`, `LIMITATIONS.md` and README.
+- Leakage: dhash (Hamming <= 4) now runs across train versus val/test as well
+  as within held-out. 10 official val frames matched a train frame and are
+  dropped from the manifest; test had 0 train matches. Manifest, baseline
+  report and gate baseline regenerated: 209 frames, 97 hazard, 221 non-hazard.
+- Gate wording: `sentinel gate` checks committed evaluation reports, fixture
+  schema validity and smoke-set hashes. CI does not re-run the detector. The CI
+  step name and all prose say this.
+- H1 fallback: `configs/ablation_ollama.yaml` sends crops to a local Ollama
+  model only (model from `SENTINEL_OLLAMA_MODEL`, timeout 120 s). Every fixture
+  records provider and model; the report and Markdown say "local model, not the
+  cloud cascade". `sentinel eval ablation --provider ollama --save-fixtures`.
+
+P5-SLIM (done): annotated MP4 writer for live/replay, Rich console view
+(`--console-view`, terminal only), deterministic `review_queue.jsonl` in
+replay and live outputs, static HTML evaluation report (`sentinel eval html`,
+no web server).
+
+P6-EARLY (done): `scripts/render_readme_results.py` (README results block from
+committed reports only, `--update` and `--check`), `docs/theme-statement.md`
+with measured numbers, `DEMO.md` (2:30 shot list with exact commands and replay
+backup per shot), README with what/how/next, run in two commands and limits.
+
+Deadline: the exact time and timezone were not given in the brief or chat.
+DEMO.md plans backwards with "latest recording start = deadline minus 90
+minutes" and asks for the real deadline to be filled in.
