@@ -142,6 +142,7 @@ class VerifyOutcome:
     prompt_sha256: str = ""
     guardrail: str | None = None
     attempts: list[dict[str, Any]] = field(default_factory=list)
+    raw_reply: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -380,6 +381,7 @@ class Router:
                 prompt_sha256=self.prompt.sha256,
                 guardrail=guardrail,
                 attempts=attempts,
+                raw_reply=text,
             )
 
         now = self._clock()

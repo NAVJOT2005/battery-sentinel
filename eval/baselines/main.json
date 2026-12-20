@@ -1,0 +1,172 @@
+{
+  "schema_version": 2,
+  "kind": "public_external_zero_shot_baseline",
+  "dataset": {
+    "name": "public_external_battery_dice_toycars_v0",
+    "license": "CC0 1.0 Public Domain",
+    "source": "Kaggle: markcsizmadia/object-detection-batteries-dices-and-toy-cars (M. A. Csizmadia, 2020, University of Manchester; CC0 1.0)",
+    "synthetic": false,
+    "classes": [
+      "loose_battery",
+      "lookalike"
+    ],
+    "n_frames": 219,
+    "n_sessions": 2,
+    "sessions": [
+      "public_test",
+      "public_val"
+    ],
+    "notes": "Public external test set (not used for training). Official val and test splits of the CC0 Kaggle dataset. Source classes: battery -> loose_battery; dice, toycar -> lookalike. dhash near-duplicates dropped: 0 (max Hamming 4). External proxy only: this is not own-capture data."
+  },
+  "detector": {
+    "kind": "yoloworld",
+    "model": "data/weights/yolov8s-worldv2.pt",
+    "conf_threshold": 0.05,
+    "classes": [
+      "loose_battery",
+      "battery_device",
+      "lookalike"
+    ],
+    "prompts": {
+      "loose_battery": "battery",
+      "battery_device": "vape",
+      "lookalike": "bottle"
+    },
+    "weights_sha256": "9b2c17ab6124a913e9b3a5c170617920d91b0f01111a8479da69f00e2cf27792"
+  },
+  "evaluation": {
+    "matching": "item-level; one score per ground-truth box = highest hazard-class detection score with IoU >= iou_threshold",
+    "granularity": "image-level",
+    "tracking": "none: single images only, not tracked video",
+    "bootstrap_unit": "image cluster: all items in one image are resampled together; the resampling unit is the image, not the box",
+    "iou_threshold": 0.5,
+    "hazard_detector_classes": [
+      "loose_battery",
+      "battery_device"
+    ],
+    "false_alarm_budget_unit": "alerts on non-hazard items per 100 non-hazard items",
+    "false_alarm_budget_per": 100,
+    "min_resolvable_budget": 0.425531914893617,
+    "n_non_hazard": 235,
+    "n_boot": 2000,
+    "seed": 0
+  },
+  "n": {
+    "frames": 219,
+    "sessions": 2,
+    "items": 333,
+    "hazard_items": 98,
+    "non_hazard_items": 235,
+    "detections": 392,
+    "unmatched_hazard_detections": 97
+  },
+  "warnings": [],
+  "metrics": {
+    "recall_at_budget": {
+      "0.5": {
+        "value": 0.04081632653061224,
+        "ci_low": 0.0,
+        "ci_high": 0.1165177649246023,
+        "n_hazards": 98,
+        "n_non_hazards": 235,
+        "allowed_alerts": 1,
+        "threshold": 0.5231605768203735,
+        "available": true,
+        "reason": null,
+        "n_clusters": 219,
+        "expected_alerts": 1.175,
+        "below_resolution": false,
+        "warning": null,
+        "precision": null,
+        "false_alerts": null
+      },
+      "1": {
+        "value": 0.061224489795918366,
+        "ci_low": 0.009345794392523364,
+        "ci_high": 0.16038578167115897,
+        "n_hazards": 98,
+        "n_non_hazards": 235,
+        "allowed_alerts": 2,
+        "threshold": 0.48405760526657104,
+        "available": true,
+        "reason": null,
+        "n_clusters": 219,
+        "expected_alerts": 2.35,
+        "below_resolution": false,
+        "warning": null,
+        "precision": null,
+        "false_alerts": null
+      },
+      "2": {
+        "value": 0.07142857142857142,
+        "ci_low": 0.021270996640537512,
+        "ci_high": 0.29789975871901714,
+        "n_hazards": 98,
+        "n_non_hazards": 235,
+        "allowed_alerts": 4,
+        "threshold": 0.46707895398139954,
+        "available": true,
+        "reason": null,
+        "n_clusters": 219,
+        "expected_alerts": 4.7,
+        "below_resolution": false,
+        "warning": null,
+        "precision": null,
+        "false_alerts": null
+      },
+      "5": {
+        "value": 0.30612244897959184,
+        "ci_low": 0.11212357217030114,
+        "ci_high": 0.45631595609962006,
+        "n_hazards": 98,
+        "n_non_hazards": 235,
+        "allowed_alerts": 11,
+        "threshold": 0.28479623794555664,
+        "available": true,
+        "reason": null,
+        "n_clusters": 219,
+        "expected_alerts": 11.75,
+        "below_resolution": false,
+        "warning": null,
+        "precision": null,
+        "false_alerts": null
+      }
+    },
+    "recall_at_threshold": {
+      "0.25": {
+        "value": 0.3469387755102041,
+        "ci_low": 0.25262892078681554,
+        "ci_high": 0.4424918785706284,
+        "n_hazards": 98,
+        "n_non_hazards": 235,
+        "allowed_alerts": null,
+        "threshold": 0.25,
+        "available": true,
+        "reason": null,
+        "n_clusters": 219,
+        "expected_alerts": null,
+        "below_resolution": false,
+        "warning": null,
+        "precision": 0.6666666666666666,
+        "false_alerts": 17
+      },
+      "0.50": {
+        "value": 0.05102040816326531,
+        "ci_low": 0.010638297872340425,
+        "ci_high": 0.10128519762335303,
+        "n_hazards": 98,
+        "n_non_hazards": 235,
+        "allowed_alerts": null,
+        "threshold": 0.5,
+        "available": true,
+        "reason": null,
+        "n_clusters": 219,
+        "expected_alerts": null,
+        "below_resolution": false,
+        "warning": null,
+        "precision": 0.7142857142857143,
+        "false_alerts": 2
+      }
+    }
+  }
+}

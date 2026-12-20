@@ -265,6 +265,204 @@ def eval_run(
         console.print(f"[yellow]warning:[/yellow] {warning}")
 
 
+@eval_app.command("ablation")
+def eval_ablation(
+    manifest: Annotated[
+        Path,
+        typer.Option("--manifest", "-m", help="Held-out dataset manifest JSON."),
+    ] = Path("eval/manifests/public_external_v0.json"),
+    data_root: Annotated[
+        Path,
+        typer.Option("--data-root", help="Folder that manifest image paths are relative to."),
+    ] = Path("data/external/battery_dice_toycars"),
+    config: Annotated[
+        Path, typer.Option("--config", "-c", help="Config with detector and verifier settings.")
+    ] = (DEFAULT_CONFIG),
+    out: Annotated[Path, typer.Option("--out", "-o", help="Report JSON path.")] = Path(
+        "eval/reports/h1_ablation_v0.json"
+    ),
+    markdown: Annotated[
+        Path | None, typer.Option("--markdown", help="Also write a Markdown summary here.")
+    ] = None,
+    provider: Annotated[
+        str | None,
+        typer.Option("--provider", help="Use only this provider name (default: router order)."),
+    ] = None,
+    max_items: Annotated[
+        int, typer.Option("--max-items", help="Max inspect-band items to verify.")
+    ] = 100,
+    save_fixtures: Annotated[
+        Path | None,
+        typer.Option("--save-fixtures", help="Write recorded verifier replies as JSONL fixtures."),
+    ] = None,
+) -> None:
+    """H1 ablation: detector-only vs detector + verifier on held-out inspect crops."""
+    import json
+    from datetime import UTC, datetime
+
+    from sentinel.eval.ablation import (
+        markdown_summary,
+        record_verifier_verdicts,
+        run_ablation,
+        score_manifest_items,
+        select_inspect_items,
+        untested_report,
+    )
+    from sentinel.eval.manifest import load_manifest
+    from sentinel.verify.fixtures import write_fixtures
+    from sentinel.verify.prompt import PromptTemplate
+    from sentinel.verify.providers import build_provider_clients
+    from sentinel.verify.router import Router
+
+    cfg = Config.load(config)
+    manifest_obj = load_manifest(manifest)
+    load_env_file(".env")
+    clients, skipped = build_provider_clients(cfg.verify)
+    if provider:
+        clients = [client for client in clients if client.name == provider]
+    prompt = PromptTemplate.load()
+
+    def _finish(report: dict[str, object]) -> None:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        if markdown is not None:
+            markdown.parent.mkdir(parents=True, exist_ok=True)
+            markdown.write_text(markdown_summary(report), encoding="utf-8")
+        console.print(
+            f"[green]ablation report written:[/green] {out} (status {report.get('status')})"
+        )
+        if report.get("reason"):
+            console.print(f"reason: {report['reason']}")
+
+    if not clients:
+        reasons = "; ".join(str(item.get("reason", "")) for item in skipped) or "no provider"
+        report = untested_report(
+            manifest_name=manifest_obj.name,
+            reason=(
+                "H1 untested: no provider is configured. "
+                f"Providers skipped: {reasons}. Set keys and model env vars, then re-run."
+            ),
+            dataset_notes=manifest_obj.notes,
+        )
+        _finish(report)
+        return
+
+    from sentinel.detect import build_detector
+
+    detector = build_detector(cfg)
+    items = score_manifest_items(manifest_obj, data_root, detector)
+    selected, selection = select_inspect_items(
+        items,
+        trigger_low=cfg.verify.trigger_low,
+        trigger_high=cfg.verify.trigger_high,
+        max_items=max_items,
+    )
+    if not selected:
+        report = untested_report(
+            manifest_name=manifest_obj.name,
+            reason="H1 untested: no items fall in the inspect band on this held-out set.",
+            dataset_notes=manifest_obj.notes,
+        )
+        report["selection"] = selection
+        _finish(report)
+        return
+    router = Router(
+        clients,
+        prompt=prompt,
+        breaker=cfg.verify.breaker,
+        retries=cfg.verify.retries,
+        trigger_high=cfg.verify.trigger_high,
+    )
+    try:
+        verdicts, fixtures, attempts = record_verifier_verdicts(
+            selected,
+            manifest_obj,
+            data_root,
+            router,
+            prompt,
+            max_side_px=cfg.verify.crop.max_side_px,
+            recorded_at=datetime.now(UTC).isoformat(timespec="seconds"),
+        )
+    finally:
+        router.close()
+    if save_fixtures is not None:
+        write_fixtures(fixtures, save_fixtures)
+    usable = [entry for entry in verdicts.values() if entry.available]
+    used = sorted({(entry.provider, entry.model) for entry in usable})
+    n_hazards = sum(1 for item in items if item.hazard)
+    report: dict[str, object] = {
+        "schema_version": 1,
+        "kind": "h1_ablation",
+        "recorded_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "dataset": {
+            "name": manifest_obj.name,
+            "license": manifest_obj.license,
+            "source": manifest_obj.source,
+            "synthetic": manifest_obj.synthetic,
+            "notes": manifest_obj.notes,
+            "n_frames": len(manifest_obj.frames),
+        },
+        "detector": {
+            "kind": cfg.detector.kind,
+            "model": cfg.detector.model,
+            "conf_threshold": cfg.detector.conf_threshold,
+            "weights_sha256": (
+                sha256_file(cfg.detector.model)
+                if cfg.detector.model and Path(cfg.detector.model).is_file()
+                else None
+            ),
+        },
+        "prompt_version": prompt.version,
+        "prompt_sha256": prompt.sha256,
+        "provider": {
+            "used": [{"provider": name, "model": model} for name, model in used],
+            "skipped": skipped,
+            "n_selected": len(selected),
+            "n_usable_verdicts": len(usable),
+        },
+        "selection": selection,
+        "n": {
+            "frames": len(manifest_obj.frames),
+            "items": len(items),
+            "hazard_items": n_hazards,
+            "non_hazard_items": len(items) - n_hazards,
+        },
+        "budget_per": cfg.eval.budget_per,
+        "n_boot": cfg.eval.n_boot,
+        "seed": cfg.eval.seed,
+    }
+    if not usable:
+        report.update(
+            {
+                "status": "untested",
+                "reason": (
+                    "H1 untested: no provider returned a usable verifier verdict "
+                    "(not configured, auth error, timeout or schema failure)."
+                ),
+                "budgets": {},
+                "warnings": [],
+                "attempts": attempts[:5],
+            }
+        )
+        _finish(report)
+        return
+    result = run_ablation(
+        items,
+        verdicts=verdicts,
+        trigger_low=cfg.verify.trigger_low,
+        trigger_high=cfg.verify.trigger_high,
+        budgets=tuple(sorted({*cfg.eval.budgets, cfg.policy.false_alarm_budget})),
+        budget_per=cfg.eval.budget_per,
+        n_boot=cfg.eval.n_boot,
+        seed=cfg.eval.seed,
+    )
+    report.update(result)
+    report["n_items"] = len(items)
+    if report.get("status") != "ok":
+        report["attempts"] = attempts[:5]
+    _finish(report)
+
+
 @live_app.command("run")
 def live_run(
     config: Annotated[Path, typer.Option("--config", "-c", help="Path to a YAML config.")] = (
@@ -377,6 +575,46 @@ def live_replay(
     console.print(f"summary: {target / 'summary.json'}")
     if not no_video:
         console.print(f"annotated video: {target / 'annotated.mp4'}")
+
+
+@app.command("gate")
+def gate(
+    baseline: Annotated[
+        Path, typer.Option("--baseline", help="Committed baseline report JSON.")
+    ] = Path("eval/baselines/main.json"),
+    candidate: Annotated[
+        Path, typer.Option("--candidate", help="Candidate report JSON to compare.")
+    ] = Path("eval/reports/baseline_public_v0.json"),
+    fixtures: Annotated[
+        str | None,
+        typer.Option("--fixtures", help="Comma-separated fixture JSONL paths (default: all)."),
+    ] = None,
+    budget: Annotated[str, typer.Option("--budget", help="Budget key in recall_at_budget.")] = "5",
+    drop_limit: Annotated[
+        float, typer.Option("--drop-limit", help="Allowed recall drop in points (0.03 = 3 points).")
+    ] = 0.03,
+) -> None:
+    """Regression gate: recall drop, fixture schema validity and smoke set. No network."""
+    from sentinel.eval.gate import run_gate
+
+    fixture_paths = None
+    if fixtures:
+        fixture_paths = [part.strip() for part in fixtures.split(",") if part.strip()]
+    result = run_gate(
+        baseline,
+        candidate,
+        fixtures=fixture_paths,
+        budget_key=budget,
+        drop_limit=drop_limit,
+    )
+    for check in result.checks:
+        mark = "[green]PASS[/green]" if check.passed else "[red]FAIL[/red]"
+        console.print(f"{mark} {check.name}: {check.detail}")
+    if result.passed:
+        console.print("[green]gate passed[/green]")
+    else:
+        console.print("[red]gate failed[/red]")
+        raise typer.Exit(code=1)
 
 
 @app.command("provider-check")
