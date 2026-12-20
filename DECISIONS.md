@@ -236,7 +236,9 @@ set or unset. It never prints a value (`sentinel.envcheck`).
 
 The verifier lives in `sentinel.verify`. The prompt is a versioned file
 (`sentinel/verify/prompts/verify_v1.txt`); its SHA-256 is part of the cache key
-together with the crop hash, provider name and model. Changing the prompt
+together with the crop hash, provider name and model. The crop hash is the
+SHA-256 of the RGB pixels and size, not of the PNG bytes, so it is the same on
+Windows and Linux (PNG bytes depend on the zlib build). Changing the prompt
 invalidates old cache entries. Providers are called with crops only (PNG,
 long side <= `verify.crop.max_side_px`), temperature 0, short enum output, one
 repair retry on invalid JSON/schema text, and no same-provider retry on 429,

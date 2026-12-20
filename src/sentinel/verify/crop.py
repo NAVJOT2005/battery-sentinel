@@ -21,8 +21,14 @@ class Crop:
     height: int
 
 
-def crop_hash_of_png(png_bytes: bytes) -> str:
-    return hashlib.sha256(png_bytes).hexdigest()
+def crop_hash_of_pixels(image: np.ndarray) -> str:
+    """Stable hash of RGB pixels and size. Independent of PNG encoder and OS."""
+    array = np.ascontiguousarray(image, dtype=np.uint8)
+    height, width = int(array.shape[0]), int(array.shape[1])
+    digest = hashlib.sha256()
+    digest.update(f"{width}x{height}:rgb:".encode("ascii"))
+    digest.update(array.tobytes())
+    return digest.hexdigest()
 
 
 def extract_crop(image: np.ndarray, bbox: BBox, max_side_px: int = 512) -> Crop:
@@ -50,10 +56,11 @@ def extract_crop(image: np.ndarray, bbox: BBox, max_side_px: int = 512) -> Crop:
     buffer = io.BytesIO()
     piece.save(buffer, format="PNG", optimize=False)
     png_bytes = buffer.getvalue()
+    pixels = np.asarray(piece, dtype=np.uint8)
     return Crop(
-        image=np.asarray(piece),
+        image=pixels,
         png_bytes=png_bytes,
-        crop_hash=crop_hash_of_png(png_bytes),
+        crop_hash=crop_hash_of_pixels(pixels),
         width=piece.width,
         height=piece.height,
     )

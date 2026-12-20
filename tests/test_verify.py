@@ -171,6 +171,16 @@ def test_crop_extracts_clamps_and_limits_side() -> None:
         extract_crop(np.zeros((10, 10), dtype=np.uint8), BBox(x1=0, y1=0, x2=5, y2=5))
 
 
+def test_crop_hash_is_stable_for_same_pixels() -> None:
+    # Hash covers pixels and size, not PNG bytes, so it is the same on every OS.
+    image = np.full((48, 64, 3), 100, dtype=np.uint8)
+    crop = extract_crop(image, BBox(x1=0, y1=0, x2=40, y2=30), max_side_px=64)
+    assert crop.crop_hash == "560d5fdaa94609219e541b316449c1e073d545c2a510a01e160a1f889f7d369b"
+    other = np.full((48, 64, 3), 101, dtype=np.uint8)
+    changed = extract_crop(other, BBox(x1=0, y1=0, x2=40, y2=30), max_side_px=64)
+    assert changed.crop_hash != crop.crop_hash
+
+
 def test_crop_from_image_limits_whole_photo() -> None:
     image = np.zeros((600, 800, 3), dtype=np.uint8)
     crop = crop_from_image(image, max_side_px=128)
