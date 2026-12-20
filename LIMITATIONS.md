@@ -23,9 +23,15 @@ cover. Keep this page honest. Update it after capture and labelling.
   and not tracked video. It is **not** a claim about own-capture accuracy.
 - The public proxy has no `battery_device` items (no vapes, earbud cases, power
   banks or toys with cells) and no real waste conveyor background. Dice and toy
-  cars are only rough lookalikes.
+  cars are only rough lookalikes. The public YOLO mapping therefore has no
+  training examples for class 1 (`battery_device`); that class is untrained in
+  the public baseline.
+- Occlusion curve: skipped. Own capture footage in `samples/` / `data/captures/`
+  does not exist yet (19 December 2026), so no measured occlusion curve is
+  reported. This stays untested until own video exists.
 - Own capture with at least two sessions and a held-out session is pending.
-  Until it exists, held-out accuracy and the P4 gate are blocked.
+  Until it exists, own-capture accuracy is untested. The P4 gate runs on the
+  public held-out manifest and on fixtures only; it is not own-capture accuracy.
 - Splits are by physical item and session. If only one physical instance of an
   item class exists, it cannot be split across train and test. Record it here.
 

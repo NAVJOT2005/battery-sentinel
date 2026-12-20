@@ -1,0 +1,31 @@
+# Public external proxy: trained YOLO nano baseline (P4).
+# Trained on the official public train split only (official val/test held out).
+# Same held-out frames and same metric as configs/baseline_public.yaml (zero-shot).
+# In-distribution public data: not own-capture accuracy.
+
+source:
+  kind: folder
+  path: samples/session_a
+  session: session_a
+
+detector:
+  kind: yolo
+  model: data/weights/baseline_nano.pt # gitignored; bring from Colab/Kaggle
+  conf_threshold: 0.05 # low floor to keep a score distribution for the recall curve
+  classes:
+    - loose_battery
+    - battery_device
+    - lookalike
+
+verify:
+  enabled: false
+
+policy:
+  false_alarm_budget: 5 # alerts per eval.budget_per (100) non-hazard items
+
+eval:
+  n_boot: 2000
+  seed: 0
+  budget_per: 100
+  budgets: [0.5, 1.0, 2.0]
+  thresholds: [0.25, 0.5]

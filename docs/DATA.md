@@ -150,12 +150,36 @@ the harness at the folder that holds the images.
   `markcsizmadia/object-detection-batteries-dices-and-toy-cars`, CC0 1.0,
   1,644 images at 640 x 640, KITTI annotations). Classes: `battery` (928 boxes:
   AAA, AA, 9 V), `dice` (895), `toycar` (755), `candle` (101), `highlighter`
-  (90), `spoon` (46). Used here as an **external test set only**, through its
-  official val and test splits: 219 frames, 98 battery boxes and 235 non-hazard
-  boxes (dice, toy cars). Batteries map to `loose_battery`. Dice and toy cars map
-  to `lookalike` (non-hazard). No model is trained on it. Images stay in `data/`.
-  `scripts/fetch_public_eval.py` drops near-duplicate frames with dhash and
-  writes `eval/manifests/public_external_v0.json` with an image hash per frame.
+  (90), `spoon` (46). Used as a **public external proxy**: official val and test
+  are the held-out test set (`eval/manifests/public_external_v0.json`, 219
+  frames, 98 battery boxes and 235 non-hazard boxes); the official train split
+  trains the P4 nano baseline. Images stay in `data/`. `scripts/fetch_public_eval.py`
+  drops near-duplicate frames with dhash and writes the held-out manifest.
+
+### Public dataset YOLO mapping (P4)
+
+`scripts/prep_public_yolo.py` converts the KITTI labels (train/val/test) to
+YOLO format under `data/yolo/public_battery/` (gitignored):
+
+| source class | YOLO class | index | note |
+| --- | --- | ---: | --- |
+| battery | loose_battery | 0 | hazard |
+| dice, toycar | lookalike | 2 | non-hazard lookalike |
+| candle, highlighter, spoon | dropped | - | not task classes |
+| (none) | battery_device | 1 | **no public examples here** |
+
+Splits: the official train split is split deterministically (seed 0, 10%) into
+`images/train_fit` (trains) and `images/train_cal` (internal calibration for
+early stopping). Official val and test are exported as `images/val` and
+`images/test` for reference only: they are held out, never used for tuning, and
+are not in `data.yaml`. Evaluation uses `eval/manifests/public_external_v0.json`
+(official val + test). The trained baseline is in-distribution public data and
+is **not** a claim about own-capture accuracy.
+
+```bash
+python scripts/prep_public_yolo.py        # 1425 train, 99 val, 120 test images
+# then train on Colab/Kaggle with notebooks/train_colab.ipynb (never the 4 GB laptop GPU)
+```
 - **Battery and Vape** dataset (Roboflow, CC BY 4.0, 9.4k images, classes
   `battery` and `vape`): candidate train set for the detector when own capture
   has no vapes. Needs a Roboflow API key. Train-only.

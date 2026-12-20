@@ -4,17 +4,19 @@ Do not train on the 4 GB laptop GPU. Train on Colab or Kaggle, download the
 weights, and keep them in ``data/weights/`` (gitignored). Record the SHA-256 of
 every weight file in the evaluation report.
 
-Expected YOLO data layout::
+Build the YOLO dataset with ``scripts/prep_public_yolo.py`` (public external
+proxy: official train split only; official val/test stay held out)::
 
-    data/yolo/battery.yaml   # path, train, val, names
-    data/yolo/images/train/
-    data/yolo/images/val/
-    data/yolo/labels/train/
-    data/yolo/labels/val/
+    data/yolo/public_battery/
+      data.yaml              # path, train: images/train_fit, val: images/train_cal, names
+      images/train_fit/      # official train split (trains)
+      images/train_cal/      # internal calibration, official train split
+      labels/train_fit/
+      labels/train_cal/
 
 Usage:
-    python scripts/train.py --data data/yolo/battery.yaml --model yolo11n.pt \\
-        --epochs 100 --imgsz 640 --batch 16 --device 0 \\
+    python scripts/train.py --data data/yolo/public_battery/data.yaml \\
+        --model yolo11n.pt --epochs 100 --imgsz 640 --batch 16 --device 0 \\
         --name baseline_nano --copy-to data/weights/baseline_nano.pt
 """
 

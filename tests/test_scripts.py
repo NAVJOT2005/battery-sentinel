@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import capture  # noqa: E402
 import export_model  # noqa: E402
 import prelabel  # noqa: E402
+import prep_public_yolo  # noqa: E402
 import train  # noqa: E402
 
 from sentinel.detect.base import Detector  # noqa: E402
@@ -102,6 +103,79 @@ def test_export_weights_with_fake_exporter(tmp_path: Path) -> None:
         export_model.export_weights(weights, fmt="tflite")
     with pytest.raises(FileNotFoundError):
         export_model.export_weights(tmp_path / "missing.pt")
+
+
+def _kitti_dataset(root: Path, train_count: int = 4) -> Path:
+    for split, count in (("train", train_count), ("val", 1), ("test", 1)):
+        (root / split / "images").mkdir(parents=True)
+        (root / split / "labels").mkdir(parents=True)
+        for index in range(count):
+            stem = f"{split}_{index:02d}"
+            Image.new("RGB", (100, 80), (10, 20, 30)).save(root / split / "images" / f"{stem}.jpg")
+            lines = [
+                "battery 0.0 0 0.0 10 10 50 40 0.0 0.0 0.0 0.0 0.0 0.0 0.0",
+                "dice 0.0 0 0.0 20 20 60 60 0.0 0.0 0.0 0.0 0.0 0.0 0.0",
+                "toycar 0.0 0 0.0 30 10 90 50 0.0 0.0 0.0 0.0 0.0 0.0 0.0",
+                "candle 0.0 0 0.0 5 5 25 25 0.0 0.0 0.0 0.0 0.0 0.0 0.0",
+            ]
+            (root / split / "labels" / f"{stem}.txt").write_text(
+                "\n".join(lines) + "\n", encoding="utf-8"
+            )
+    return root
+
+
+def test_prep_public_yolo_maps_classes_and_drops_others(tmp_path: Path) -> None:
+    source = _kitti_dataset(tmp_path / "dataset")
+    out = tmp_path / "yolo"
+    summary = prep_public_yolo.prepare_public_yolo(source, out, internal_val_frac=0.5, seed=0)
+    train_boxes = summary["splits"]["train"]["boxes_by_class"]
+    assert train_boxes == {"loose_battery": 4, "lookalike": 8}
+    assert summary["splits"]["train"]["dropped_by_source_class"] == {"candle": 4}
+    label = (out / "labels" / "train" / "train_00.txt").read_text(encoding="utf-8")
+    lines = label.splitlines()
+    assert len(lines) == 3
+    # battery: x 10..50 of 100, y 10..40 of 80 -> cx 0.3, cy 0.3125, w 0.4, h 0.375
+    assert lines[0] == "0 0.300000 0.312500 0.400000 0.375000"
+    # dice -> lookalike (class 2); x 20..60, y 20..60 -> cx 0.4, cy 0.5, w 0.4, h 0.5
+    assert lines[1] == "2 0.400000 0.500000 0.400000 0.500000"
+    assert lines[2].startswith("2 ")
+    # candle is dropped, never written.
+    assert all(not line.startswith("3 ") for line in lines)
+
+
+def test_prep_public_yolo_yaml_holds_out_official_val_and_test(tmp_path: Path) -> None:
+    source = _kitti_dataset(tmp_path / "dataset", train_count=6)
+    out = tmp_path / "yolo"
+    summary = prep_public_yolo.prepare_public_yolo(source, out, internal_val_frac=0.5, seed=3)
+    yaml_text = (out / "data.yaml").read_text(encoding="utf-8")
+    assert "train: images/train_fit" in yaml_text
+    assert "val: images/train_cal" in yaml_text
+    assert "0: loose_battery" in yaml_text
+    assert "1: battery_device" in yaml_text
+    assert "2: lookalike" in yaml_text
+    assert "images/val\n" not in yaml_text and "images/test" not in yaml_text
+    assert "battery_device (1) has no public examples" in yaml_text
+    # Official val and test are exported for reference, but not used by training.
+    assert (out / "images" / "val" / "val_00.jpg").is_file()
+    assert (out / "images" / "test" / "test_00.jpg").is_file()
+    fit = {path.name for path in (out / "images" / "train_fit").glob("*.jpg")}
+    cal = {path.name for path in (out / "images" / "train_cal").glob("*.jpg")}
+    assert fit and cal and not (fit & cal)
+    assert len(fit) + len(cal) == 6
+    assert summary["internal_split"] == {"train_fit": len(fit), "train_cal": len(cal)}
+    assert summary["splits"]["val"]["images"] == 1
+
+
+def test_prep_public_yolo_rejects_unknown_class_and_bad_fraction(tmp_path: Path) -> None:
+    source = _kitti_dataset(tmp_path / "dataset")
+    label = source / "val" / "labels" / "val_00.txt"
+    label.write_text("spaceship 0 0 0 1 1 2 2\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="unknown KITTI class"):
+        prep_public_yolo.prepare_public_yolo(source, tmp_path / "out")
+    with pytest.raises(ValueError, match="internal_val_frac"):
+        prep_public_yolo.prepare_public_yolo(source, tmp_path / "out", internal_val_frac=1.0)
+    with pytest.raises(FileNotFoundError, match="missing public split"):
+        prep_public_yolo.prepare_public_yolo(tmp_path / "nope", tmp_path / "out")
 
 
 def test_training_notebook_is_valid_json() -> None:
