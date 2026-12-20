@@ -35,4 +35,4 @@ jobs:
       - name: Test
         run: python -m pytest
       - name: Gate (committed reports, fixtures, smoke-set hashes)
-        run: python -m sentinel gate
+        run: python -m sentinel.cli gate
