@@ -34,6 +34,7 @@ from sentinel.verify.providers import (
 from sentinel.verify.router import REPAIR_NOTE, TokenBucket
 
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".webp"}
+MIN_BENCH_CALLS = 30  # below this, p95 latency is not meaningful
 
 
 @dataclass(frozen=True)
@@ -57,51 +58,23 @@ def select_bench_crops(
     data_root: str | Path,
     own_dir: str | Path,
     *,
-    public_limit: int = 12,
+    public_limit: int | None = None,
     own_limit: int = 15,
+    min_calls: int = MIN_BENCH_CALLS,
     max_side_px: int = 512,
 ) -> tuple[list[BenchCrop], dict[str, Any]]:
-    """Pick fixed crops from the public dataset and phone photos."""
+    """Pick fixed crops: own phone photos when present, then public battery crops.
+
+    The bench needs at least ``min_calls`` crops per provider. Own photos are
+    used first (up to ``own_limit``); public hazard crops fill the rest up to
+    ``min_calls``. ``public_limit`` caps public crops when given.
+    """
     from sentinel.eval.manifest import load_manifest
 
     crops: list[BenchCrop] = []
     notes: list[str] = []
     public_count = 0
     own_count = 0
-
-    if public_manifest is not None and Path(public_manifest).is_file():
-        manifest = load_manifest(public_manifest)
-        base = Path(data_root)
-        for frame in manifest.frames:
-            if public_count >= public_limit:
-                break
-            image_path = base / frame.image
-            if not image_path.is_file():
-                raise FileNotFoundError(f"public bench image missing: {image_path}")
-            items = [item for item in frame.items if item.cls != "lookalike"]
-            if not items:
-                continue
-            with Image.open(image_path) as handle:
-                rgb = np.asarray(handle.convert("RGB"))
-            for item in items:
-                if public_count >= public_limit:
-                    break
-                x1, y1, x2, y2 = item.box
-                from sentinel.schemas import BBox
-
-                crop = extract_crop(rgb, BBox(x1=x1, y1=y1, x2=x2, y2=y2), max_side_px=max_side_px)
-                crops.append(
-                    BenchCrop(
-                        crop_id=f"public:{frame.image}:{item.item_id}",
-                        source="public_external",
-                        crop=crop,
-                    )
-                )
-                public_count += 1
-        if public_count == 0:
-            notes.append("public manifest yielded no hazard crops")
-    else:
-        notes.append("public manifest not found: 0 public crops")
 
     own_path = Path(own_dir)
     if own_path.is_dir():
@@ -123,9 +96,55 @@ def select_bench_crops(
     else:
         notes.append(f"own photo folder missing ({own_path}): 0 own crops")
 
+    needed_public = max(0, min_calls - own_count)
+    if public_limit is not None:
+        needed_public = min(needed_public, public_limit) if own_count else public_limit
+    if public_manifest is not None and Path(public_manifest).is_file():
+        manifest = load_manifest(public_manifest)
+        base = Path(data_root)
+        for frame in manifest.frames:
+            if public_count >= needed_public:
+                break
+            image_path = base / frame.image
+            if not image_path.is_file():
+                raise FileNotFoundError(f"public bench image missing: {image_path}")
+            items = [item for item in frame.items if item.cls != "lookalike"]
+            if not items:
+                continue
+            with Image.open(image_path) as handle:
+                rgb = np.asarray(handle.convert("RGB"))
+            for item in items:
+                if public_count >= needed_public:
+                    break
+                x1, y1, x2, y2 = item.box
+                from sentinel.schemas import BBox
+
+                crop = extract_crop(rgb, BBox(x1=x1, y1=y1, x2=x2, y2=y2), max_side_px=max_side_px)
+                crops.append(
+                    BenchCrop(
+                        crop_id=f"public:{frame.image}:{item.item_id}",
+                        source="public_external",
+                        crop=crop,
+                    )
+                )
+                public_count += 1
+        if public_count == 0 and needed_public > 0:
+            notes.append("public manifest yielded no hazard crops")
+    elif needed_public > 0:
+        notes.append("public manifest not found: 0 public crops")
+
+    total = len(crops)
+    if total < min_calls:
+        notes.append(
+            f"only {total} crops available: the bench requires at least "
+            f"{min_calls} calls per provider"
+        )
     summary = {
         "public_external": public_count,
         "own_photos": own_count,
+        "total": total,
+        "min_calls": min_calls,
+        "meets_min_calls": total >= min_calls,
         "own_dir": own_path.as_posix(),
         "public_manifest": str(public_manifest) if public_manifest is not None else None,
         "notes": notes,
@@ -140,11 +159,15 @@ def _empty_row(name: str, model: str | None, status: str, note: str) -> dict[str
         "model": model,
         "status": status,
         "note": note,
+        "routable": False,
         "timeout_s": None,
         "rpm": None,
         "n_crops": 0,
         "n_attempted": 0,
         "n_responses": 0,
+        "min_calls_required": MIN_BENCH_CALLS,
+        "p95_meaningful": False,
+        "p95_warning": None,
         "latency_ms_p50": None,
         "latency_ms_p95": None,
         "time_to_verdict_ms_p50": None,
@@ -177,11 +200,13 @@ def _run_one_provider(
     clock: Any,
     sleep: Any,
     entries: list[FixtureEntry],
+    min_calls: int = MIN_BENCH_CALLS,
 ) -> dict[str, Any]:
     row = _empty_row(client.name, client.model, "ok", "")
     row["timeout_s"] = client.timeout_s
     row["rpm"] = client.rpm
     row["n_crops"] = len(crops)
+    row["min_calls_required"] = min_calls
     errors = row["errors"]
     bucket = TokenBucket(client.rpm, clock=clock)
     latencies: list[float] = []
@@ -335,6 +360,10 @@ def _run_one_provider(
     elif responses > 0 and valid_final == 0:
         row["status"] = "invalid_output"
         row["note"] = "no reply passed the schema, even after one repair retry"
+    row["routable"] = row["status"] == "ok"
+    row["p95_meaningful"] = responses >= min_calls
+    if responses < min_calls:
+        row["p95_warning"] = f"n={responses} is below {min_calls}: p95 latency is not meaningful"
     return row
 
 
@@ -348,8 +377,13 @@ def run_bench(
     recorded_at: str | None = None,
     clock: Any = None,
     sleep: Any = None,
+    min_calls: int = MIN_BENCH_CALLS,
 ) -> tuple[dict[str, Any], list[FixtureEntry]]:
     """Run the bench against all configured clients. Returns (report, fixtures)."""
+    if len(crops) < min_calls:
+        raise ValueError(
+            f"bench needs at least {min_calls} crops (calls per provider); got {len(crops)}"
+        )
     active_clock = time.perf_counter if clock is None else clock
     active_sleep = time.sleep if sleep is None else sleep
     timestamp = (
@@ -358,7 +392,10 @@ def run_bench(
     entries: list[FixtureEntry] = []
     rows: list[dict[str, Any]] = []
     for item in skipped:
-        rows.append(_empty_row(str(item["name"]), None, "not_configured", str(item["reason"])))
+        row = _empty_row(str(item["name"]), None, "not_configured", str(item["reason"]))
+        row["min_calls_required"] = min_calls
+        row["p95_warning"] = f"n=0 is below {min_calls}: p95 latency is not meaningful"
+        rows.append(row)
     for client in clients:
         rows.append(
             _run_one_provider(
@@ -370,10 +407,12 @@ def run_bench(
                 clock=active_clock,
                 sleep=active_sleep,
                 entries=entries,
+                min_calls=min_calls,
             )
         )
+    warnings = [f"{row['name']}: {row['p95_warning']}" for row in rows if row.get("p95_warning")]
     report: dict[str, Any] = {
-        "schema_version": 1,
+        "schema_version": 2,
         "kind": "bench_providers",
         "recorded_at": timestamp,
         "prompt_version": prompt.version,
@@ -382,6 +421,12 @@ def run_bench(
             "Latency, time-to-verdict and schema validity only. No accuracy numbers: "
             "public proxy crops and phone photos are not an accuracy evaluation."
         ),
+        "min_calls_required": min_calls,
+        "routing_note": (
+            "Rows with routable=false (not_configured or failing status) are skipped by "
+            "the router: not configured providers are not built, failing providers fail over."
+        ),
+        "warnings": warnings,
         "providers": rows,
     }
     return report, entries
@@ -401,13 +446,17 @@ def bench_to_markdown(report: dict[str, Any], crops_summary: dict[str, Any] | No
         )
         for note in crops_summary.get("notes") or []:
             lines.append(f"- Crop note: {note}")
+    min_calls = report.get("min_calls_required", MIN_BENCH_CALLS)
     lines += [
         f"- Note: {report['note']}",
+        f"- Minimum calls per provider: {min_calls}. n is printed beside every latency; "
+        f"when n < {min_calls}, p95 is not meaningful.",
         "",
-        "| provider | model | status | n | latency p50 ms | latency p95 ms | "
+        "| provider | model | status | routable | n | latency p50 ms | latency p95 ms | "
         "time-to-verdict p50 ms | time-to-verdict p95 ms | schema valid | "
         "final schema valid | error rate | 429 rate | note |",
-        "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+        "| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | "
+        "---: | --- |",
     ]
 
     def _num(value: Any, digits: int = 1) -> str:
@@ -417,14 +466,22 @@ def bench_to_markdown(report: dict[str, Any], crops_summary: dict[str, Any] | No
             return f"{value:.{digits}f}"
         return str(value)
 
+    def _lat(value: Any, n: int) -> str:
+        return f"{_num(value)} (n={n})"
+
     for row in report["providers"]:
+        n = int(row.get("n_responses", 0))
         lines.append(
             f"| {row['name']} | {row['model'] or 'n/a'} | {row['status']} | "
-            f"{row['n_responses']} | {_num(row['latency_ms_p50'])} | "
-            f"{_num(row['latency_ms_p95'])} | {_num(row['time_to_verdict_ms_p50'])} | "
-            f"{_num(row['time_to_verdict_ms_p95'])} | {_num(row['schema_valid_rate'], 3)} | "
+            f"{row.get('routable', False)} | {n} | {_lat(row['latency_ms_p50'], n)} | "
+            f"{_lat(row['latency_ms_p95'], n)} | {_lat(row['time_to_verdict_ms_p50'], n)} | "
+            f"{_lat(row['time_to_verdict_ms_p95'], n)} | {_num(row['schema_valid_rate'], 3)} | "
             f"{_num(row['final_schema_valid_rate'], 3)} | {_num(row['error_rate'], 3)} | "
             f"{_num(row['rate_limited_429_rate'], 3)} | {row.get('note') or ''} |"
         )
+    warnings = report.get("warnings") or []
+    if warnings:
+        lines += ["", "## Warnings", ""]
+        lines += [f"- {warning}" for warning in warnings]
     lines.append("")
     return "\n".join(lines)

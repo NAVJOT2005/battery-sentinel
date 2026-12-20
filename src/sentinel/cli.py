@@ -443,11 +443,21 @@ def bench_providers(
         typer.Option("--own-dir", help="Folder with own phone photos (crops as whole photos)."),
     ] = Path("samples/bench_own"),
     public_crops: Annotated[
-        int, typer.Option("--public-crops", help="How many public battery crops to use.")
-    ] = 12,
+        int | None,
+        typer.Option(
+            "--public-crops",
+            help="Max public battery crops. Default: fill to --min-calls after own photos.",
+        ),
+    ] = None,
     own_limit: Annotated[
         int, typer.Option("--own-limit", help="How many own phone photos to use.")
     ] = 15,
+    min_calls: Annotated[
+        int,
+        typer.Option(
+            "--min-calls", help="Minimum calls per provider (30: below this p95 is not meaningful)."
+        ),
+    ] = 30,
     out: Annotated[Path, typer.Option("--out", help="Bench report JSON path.")] = Path(
         "eval/reports/bench_providers_v0.json"
     ),
@@ -486,6 +496,7 @@ def bench_providers(
             own_dir,
             public_limit=public_crops,
             own_limit=own_limit,
+            min_calls=min_calls,
             max_side_px=cfg.verify.crop.max_side_px,
         )
     except FileNotFoundError as exc:
@@ -494,12 +505,21 @@ def bench_providers(
     if not crops:
         console.print("[red]bench error:[/red] no crops available (check data root and own dir)")
         raise typer.Exit(code=1)
+    if len(crops) < min_calls:
+        console.print(
+            f"[red]bench error:[/red] need at least {min_calls} crops for {min_calls} calls "
+            f"per provider; got {len(crops)}. Add photos to samples/bench_own/ or public data."
+        )
+        for note in crops_summary.get("notes") or []:
+            console.print(f"  note: {note}")
+        raise typer.Exit(code=1)
     report, entries = run_bench(
         clients,
         skipped,
         crops,
         prompt,
         retries=cfg.verify.retries,
+        min_calls=min_calls,
     )
     report["crops"] = crops_summary
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -514,18 +534,18 @@ def bench_providers(
         "provider",
         "model",
         "status",
+        "routable",
         "n",
-        "p50 ms",
-        "p95 ms",
-        "ttv p50",
-        "ttv p95",
+        "p50 ms (n)",
+        "p95 ms (n)",
+        "ttv p50 (n)",
+        "ttv p95 (n)",
         "schema",
         "error",
         "429",
     ):
-        table.add_column(
-            column, justify="right" if column not in ("provider", "model", "status") else "left"
-        )
+        left = column in ("provider", "model", "status")
+        table.add_column(column, justify="left" if left else "right")
 
     def _cell(value: object, digits: int = 1) -> str:
         if value is None:
@@ -534,16 +554,23 @@ def bench_providers(
             return f"{value:.{digits}f}"
         return str(value)
 
+    def _lat(value: object, n: int) -> str:
+        if value is None:
+            return f"n/a (n={n})"
+        return f"{_cell(value)} (n={n})"
+
     for row in report["providers"]:
+        n = int(row["n_responses"])
         table.add_row(
             str(row["name"]),
             str(row["model"] or "n/a"),
             str(row["status"]),
-            _cell(row["n_responses"]),
-            _cell(row["latency_ms_p50"]),
-            _cell(row["latency_ms_p95"]),
-            _cell(row["time_to_verdict_ms_p50"]),
-            _cell(row["time_to_verdict_ms_p95"]),
+            str(row.get("routable", False)),
+            _cell(n),
+            _lat(row["latency_ms_p50"], n),
+            _lat(row["latency_ms_p95"], n),
+            _lat(row["time_to_verdict_ms_p50"], n),
+            _lat(row["time_to_verdict_ms_p95"], n),
             _cell(row["schema_valid_rate"], 3),
             _cell(row["error_rate"], 3),
             _cell(row["rate_limited_429_rate"], 3),
@@ -552,6 +579,8 @@ def bench_providers(
     for row in report["providers"]:
         if row.get("note"):
             console.print(f"{row['name']}: {row['note']}")
+    for warning in report.get("warnings") or []:
+        console.print(f"[yellow]warning:[/yellow] {warning}")
     public_n = crops_summary["public_external"]
     own_n = crops_summary["own_photos"]
     console.print(

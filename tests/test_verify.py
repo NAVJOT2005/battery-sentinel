@@ -756,6 +756,7 @@ def test_bench_reports_latency_and_schema_rates_only() -> None:
         retries=1,
         recorded_at="2026-12-16T00:00:00+00:00",
         sleep=lambda _seconds: None,
+        min_calls=1,
     )
     assert report["recorded_at"] == "2026-12-16T00:00:00+00:00"
     assert report["prompt_sha256"] == prompt.sha256
@@ -764,8 +765,10 @@ def test_bench_reports_latency_and_schema_rates_only() -> None:
         assert all("accuracy" not in key for key in row)
     rows = {row["name"]: row for row in report["providers"]}
     assert rows["nokey"]["status"] == "not_configured"
+    assert rows["nokey"]["routable"] is False
     ok_row = rows["groq"]
     assert ok_row["status"] == "ok"
+    assert ok_row["routable"] is True
     assert ok_row["n_responses"] == 2
     assert ok_row["schema_valid_rate"] == pytest.approx(1.0)
     assert ok_row["error_rate"] == pytest.approx(0.0)
@@ -792,6 +795,7 @@ def test_bench_reports_latency_and_schema_rates_only() -> None:
     assert auth_row["status"] == "auth_error"
     assert auth_row["n_attempted"] == 1
     assert auth_row["errors"]["http_error"] == 1
+    assert auth_row["routable"] is False
     # Fixtures record provider, model and timestamp; one entry per response.
     assert len(entries) == 6
     for entry in entries:
@@ -841,16 +845,21 @@ def test_select_bench_crops_uses_public_boxes_and_own_photos(tmp_path: Path) -> 
     )
     assert summary["public_external"] == 1
     assert summary["own_photos"] == 1
-    assert [crop.source for crop in crops] == ["public_external", "own_photo"]
+    assert summary["total"] == 2
+    assert summary["meets_min_calls"] is False
+    assert any("only 2 crops" in note for note in summary["notes"])
+    # Own phone photos come first when present.
+    assert [crop.source for crop in crops] == ["own_photo", "public_external"]
     assert max(crops[0].crop.width, crops[0].crop.height) <= 64
-    assert crops[0].crop_id.startswith("public:images/a.png:")
+    public_crop = next(crop for crop in crops if crop.source == "public_external")
+    assert public_crop.crop_id.startswith("public:images/a.png:")
     # Missing own dir and missing public manifest give clear notes, not errors.
     crops2, summary2 = select_bench_crops(
         tmp_path / "missing.json", data_root, tmp_path / "nope", public_limit=1, own_limit=1
     )
     assert crops2 == []
     assert summary2["public_external"] == 0
-    assert len(summary2["notes"]) == 2
+    assert len(summary2["notes"]) == 3
 
 
 # --- provider config and env ------------------------------------------------
