@@ -109,6 +109,7 @@ def config_check(
             details.append(f"host ${provider.host_env}")
         table.add_row(f"  {provider.name}", ", ".join(details))
     table.add_row("verify.retries", str(cfg.verify.retries))
+    table.add_row("verify.verdict_timeout_s", f"{cfg.verify.verdict_timeout_s:.1f}")
     table.add_row(
         "verify.breaker",
         f"{cfg.verify.breaker.failures} failures, {cfg.verify.breaker.cooldown_s:.0f}s cooldown",

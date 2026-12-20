@@ -67,6 +67,7 @@ verify:
     #   rpm: 10
     #   thinking: minimal
   retries: 1 # one repair retry on invalid JSON only
+  verdict_timeout_s: 5.0 # eval scores the provisional state if no verdict arrives in this time
   cache_path: data/vlm_cache
   breaker:
     failures: 3 # open the circuit after this many consecutive failures

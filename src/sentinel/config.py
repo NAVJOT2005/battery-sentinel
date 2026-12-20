@@ -185,6 +185,9 @@ class VerifyConfig(_Section):
     trigger_high: float = Field(default=0.75, ge=0.0, le=1.0)
     providers: tuple[ProviderConfig, ...] = Field(default_factory=default_providers)
     retries: int = Field(default=1, ge=0, le=1)  # one repair retry on invalid JSON only
+    # Eval scoring rule: score the final verdict, or the provisional state if no
+    # verdict arrives within this timeout.
+    verdict_timeout_s: float = Field(default=5.0, gt=0.0)
     cache_path: str = "data/vlm_cache"
     breaker: BreakerConfig = Field(default_factory=BreakerConfig)
     crop: CropConfig = Field(default_factory=CropConfig)

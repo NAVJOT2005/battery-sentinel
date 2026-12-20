@@ -200,7 +200,7 @@ def run_replay(
         source.frames(), engine, annotate=want_annotated, stride=config.live.stride
     )
     if queue is not None:
-        engine.drain_verify()
+        engine.drain_verify(timeout=config.verify.verdict_timeout_s)
         _write_verify_events(engine.verify_events, output / "verify_events.jsonl")
         if created_queue:
             queue.close()
@@ -288,7 +288,7 @@ def run_live(
     if cv2 is not None:
         cv2.destroyAllWindows()
     if queue is not None:
-        engine.drain_verify()
+        engine.drain_verify(timeout=config.verify.verdict_timeout_s)
         if out_events is not None:
             _write_verify_events(
                 engine.verify_events, Path(out_events).with_name("verify_events.jsonl")
